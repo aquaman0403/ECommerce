@@ -1,0 +1,23 @@
+﻿using ECommerce.Domain.Common;
+using System.ComponentModel.DataAnnotations;
+
+namespace ECommerce.Domain.Entities;
+
+public class Category : AuditableEntity<int>
+{
+    public int? ParentId { get; set; }
+
+    [Required]
+    [MaxLength(128)]
+    public string Name { get; set; }
+    public string? Description { get; set; }
+
+    [MaxLength(512)]
+    public string? ImageUrl { get; set; }
+    public bool IsPublished { get; set; } = false;
+    public int DisplayOrder { get; set; } = 0;
+
+    public virtual Category? ParentCategory { get; set; }
+    public virtual ICollection<Category> SubCategories { get; set; } = new List<Category>();
+    public virtual ICollection<Product> Products { get; set; } = new List<Product>();
+}
