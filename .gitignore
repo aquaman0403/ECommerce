@@ -70,3 +70,6 @@ TestResults/
 
 # Entity Framework Migrations
 **/Migrations/*.cs
+
+# Log files
+Logs/
