@@ -1,0 +1,72 @@
+﻿# ===================================================================
+# Bỏ qua các file và thư mục được tạo bởi IDE Visual Studio
+# ===================================================================
+
+## Thư mục cấu hình riêng của Visual Studio, VS Code và JetBrains Rider
+.vs/
+.idea/
+.vscode/
+
+## Các file user-specific (chứa cài đặt của riêng bạn)
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# ===================================================================
+# Bỏ qua các file build và debug
+# ===================================================================
+
+## Thư mục chứa kết quả build
+bin/
+obj/
+
+# ===================================================================
+# Bỏ qua các file cấu hình local và thông tin nhạy cảm
+# ===================================================================
+
+## File chứa các cài đặt chỉ dành cho môi trường development
+appsettings.Development.json
+
+## User Secrets (cách an toàn để lưu trữ thông tin nhạy cảm)
+secrets.json
+
+# ===================================================================
+# Bỏ qua các file được sinh ra bởi các công cụ .NET
+# ===================================================================
+*.log
+*.tmp
+*.bak
+*.cache
+
+# ===================================================================
+# Bỏ qua các file của hệ điều hành
+# ===================================================================
+# Windows thumbnail cache files
+Thumbs.db
+ehthumbs.db
+
+# macOS custom folder attributes
+.DS_Store
+
+# ===================================================================
+# Các công cụ và thư viện khác
+# ===================================================================
+# Rider / ReSharper
+_ReSharper.*/
+*.[Rr]esharper
+*.DotSettings.user
+
+# Test results
+TestResults/
+*.trx
+*.coverlet.json
+
+# Packages
+**/packages/*
+!**/packages/build/
+**/node_modules/
+**/bower_components/
+
+# Entity Framework Migrations
+**/Migrations/*.cs
