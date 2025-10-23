@@ -1,16 +1,11 @@
-using ECommerce.Api.Extensions;
 using ECommerce.Domain.Entities;
 using ECommerce.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi.Models;
-using Serilog;
 using Swashbuckle.AspNetCore.SwaggerGen;
 
 var builder = WebApplication.CreateBuilder(args);
-
-builder.Logging.ClearProviders();
-builder.Host.UseSerilog((context, config) => config.ReadFrom.Configuration(context.Configuration));
 
 builder.Services.AddDbContext<AppDbContext>(options => 
     options.UseSqlServer(builder.Configuration.GetConnectionString("ECommerceConnectionString")));
@@ -67,7 +62,6 @@ if (app.Environment.IsDevelopment())
     });
 }
 
-app.UseCustomSerilogRequestLogging();
 app.UseHttpsRedirection();
 app.MapControllers();
 
