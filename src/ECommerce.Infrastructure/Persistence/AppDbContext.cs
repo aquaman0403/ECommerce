@@ -1,0 +1,68 @@
+using System.Reflection;
+using ECommerce.Domain.Entities;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
+
+namespace ECommerce.Infrastructure.Persistence;
+
+public class AppDbContext : IdentityDbContext<AppUser, AppRole, Guid>
+{
+    public AppDbContext(DbContextOptions<AppDbContext> options) : base(options)
+    {
+    }
+    
+    public DbSet<Address> Addresses { get; set; }
+    public DbSet<Category> Categories { get; set; }
+    public DbSet<Product> Products { get; set; }
+    public DbSet<Domain.Entities.Attribute> Attributes { get; set; }
+    public DbSet<AttributeValue> AttributeValues { get; set; }
+    public DbSet<Sku> Skus { get; set; }
+    public DbSet<SkuValue> SkuValues { get; set; }
+    public DbSet<Cart> Carts { get; set; }
+    public DbSet<CartItem> CartItems { get; set; }
+    public DbSet<WishlistItem> WishlistItems { get; set; }
+    public DbSet<Order> Orders { get; set; }
+    public DbSet<OrderItem> OrderItems { get; set; }
+    public DbSet<PaymentDetails> PaymentDetails { get; set; }
+    public DbSet<Brand> Brands { get; set; }
+    public DbSet<Coupon> Coupons { get; set; }
+
+    protected override void OnModelCreating(ModelBuilder builder)
+    {
+        base.OnModelCreating(builder);
+        builder.Entity<SkuValue>(e => e.HasKey(sv => new { sv.SkuId, sv.AttributeValueId }));
+        builder.Entity<WishlistItem>(e => e.HasKey(wi => new { wi.UserId, wi.ProductId }));
+
+        builder.ApplyConfigurationsFromAssembly(Assembly.GetExecutingAssembly());
+        builder.Entity<AppUser>(e => e.ToTable("Users"));
+        builder.Entity<AppRole>(e => e.ToTable("Roles"));
+        builder.Entity<IdentityUserRole<Guid>>(e => e.ToTable("UserRoles"));
+        builder.Entity<IdentityUserClaim<Guid>>(e => e.ToTable("UserClaims"));
+        builder.Entity<IdentityUserLogin<Guid>>(e => e.ToTable("UserLogins"));
+        builder.Entity<IdentityRoleClaim<Guid>>(e => e.ToTable("RoleClaims"));
+        builder.Entity<IdentityUserToken<Guid>>(e => e.ToTable("UserTokens"));
+    }
+
+    public override Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
+    {
+        var entries = ChangeTracker.Entries().ToList();
+        foreach (var entityEntry in entries)
+        {
+            var dateCreatedProp = entityEntry.Entity.GetType().GetProperty("CreatedAt");
+            if (entityEntry.State == EntityState.Added && dateCreatedProp != null)
+            {
+                dateCreatedProp.SetValue(entityEntry.Entity, DateTime.UtcNow);
+            }
+            
+            var dateUpdatedProp = entityEntry.Entity.GetType().GetProperty("UpdatedAt");
+            if (entityEntry.State == EntityState.Added && dateUpdatedProp != null)
+            {
+                dateUpdatedProp.SetValue(entityEntry.Entity, DateTime.UtcNow);
+            }
+        }
+        
+        return base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
+    }
+}
+

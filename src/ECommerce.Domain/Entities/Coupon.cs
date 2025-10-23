@@ -10,6 +10,8 @@ public class Coupon : AuditableEntity<int>
     [Required]
     [MaxLength(32)]
     public string Code { get; set; } = string.Empty;
+    
+    [MaxLength(1000)]
     public string? Description { get; set; }
     public DiscountType DiscountType { get; set; }
 
