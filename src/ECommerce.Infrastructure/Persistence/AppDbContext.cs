@@ -1,4 +1,5 @@
 using System.Reflection;
+using ECommerce.Application.Common.Interfaces;
 using ECommerce.Domain.Entities;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
@@ -6,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace ECommerce.Infrastructure.Persistence;
 
-public class AppDbContext : IdentityDbContext<AppUser, AppRole, Guid>
+public class AppDbContext : IdentityDbContext<AppUser, AppRole, Guid>, IApplicationDbContext
 {
     public AppDbContext(DbContextOptions<AppDbContext> options) : base(options)
     {
@@ -56,7 +57,7 @@ public class AppDbContext : IdentityDbContext<AppUser, AppRole, Guid>
             }
             
             var dateUpdatedProp = entityEntry.Entity.GetType().GetProperty("UpdatedAt");
-            if (entityEntry.State == EntityState.Added && dateUpdatedProp != null)
+            if (entityEntry.State == EntityState.Modified && dateUpdatedProp != null)
             {
                 dateUpdatedProp.SetValue(entityEntry.Entity, DateTime.UtcNow);
             }
