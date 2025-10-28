@@ -1,4 +1,6 @@
 ﻿using System.Security.Claims;
+using AutoMapper;
+using ECommerce.Application.Common.DTOs;
 using ECommerce.Application.Common.Exceptions;
 using ECommerce.Application.Common.Interfaces;
 using ECommerce.Domain.Common;
@@ -15,14 +17,16 @@ public class LoginCommandHandler : IRequestHandler<LoginCommand, AuthResponse>
     private readonly RoleManager<AppRole> _roleManager;
     private readonly IJwtTokenGenerator _jwtTokenGenerator;
     private readonly IApplicationDbContext _context;
+    private readonly IMapper _mapper;
 
     public LoginCommandHandler(UserManager<AppUser> userManager, IJwtTokenGenerator jwtTokenGenerator,
-        IApplicationDbContext context, RoleManager<AppRole> roleManager)
+        IApplicationDbContext context, RoleManager<AppRole> roleManager, IMapper mapper)
     {
         _userManager = userManager;
         _jwtTokenGenerator = jwtTokenGenerator;
         _context = context;
         _roleManager = roleManager;
+        _mapper = mapper;
     }
 
     public async Task<AuthResponse> Handle(LoginCommand request, CancellationToken cancellationToken)
@@ -71,11 +75,15 @@ public class LoginCommandHandler : IRequestHandler<LoginCommand, AuthResponse>
         user.RefreshTokenExpiryTime = DateTime.UtcNow.AddDays(14);
         user.LastLoginDate = DateTime.UtcNow;
         await _userManager.UpdateAsync(user);
+        
+        var userDto = _mapper.Map<UserDto>(user);
+        userDto.Roles = roles.ToList();
 
         return new AuthResponse
         {
             AccessToken = accessToken,
-            RefreshToken = refreshToken
+            RefreshToken = refreshToken,
+            User = userDto
         };
     }
 }

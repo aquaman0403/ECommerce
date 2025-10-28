@@ -1,3 +1,4 @@
+using ECommerce.Application.Common.DTOs;
 using ECommerce.Application.Common.Models;
 using ECommerce.Application.Features.Auth.Commands.Login;
 using ECommerce.Application.Features.Auth.Commands.Register;
@@ -11,13 +12,13 @@ namespace ECommerce.Api.Controllers;
 public class AuthController(ISender mediator) : ControllerBase
 {
     [HttpPost("register")]
-    [ProducesResponseType(typeof(Guid), StatusCodes.Status201Created)]
+    [ProducesResponseType(typeof(ApiResponse<UserDto>), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> Register(RegisterCommand command)
     {
-        var userId = await mediator.Send(command);
-        var response = ApiResponse<Guid>.Success(userId, "Đăng ký thành công.");
-        return CreatedAtAction(nameof(Register), new { id = userId }, response);
+        var userDto = await mediator.Send(command);
+        var response = ApiResponse<UserDto>.Success(userDto, "Đăng ký thành công.");
+        return CreatedAtAction(nameof(Register), new { id = userDto.Id }, response);
     }
 
     [HttpPost("login")]
@@ -35,8 +36,7 @@ public class AuthController(ISender mediator) : ControllerBase
             SameSite = SameSiteMode.Strict
         };
         Response.Cookies.Append("RefreshToken", result.RefreshToken, cookieOptions);
-        var data = new { AccessToken = result.AccessToken, RefreshToken = result.RefreshToken };
-        var response = ApiResponse<object>.Success(data, "Đăng nhập thành công.");
+        var response = ApiResponse<object>.Success(result, "Đăng nhập thành công.");
         return Ok(response);
     }
 }

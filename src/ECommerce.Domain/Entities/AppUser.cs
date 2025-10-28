@@ -21,7 +21,7 @@ public class AppUser : IdentityUser<Guid>
     [MaxLength(255)]
     public string? Avatar { get; set; }
 
-    public DateTime? DateOfBirth { get; set; }
+    public DateOnly? DateOfBirth { get; set; }
     public Gender? Gender { get; set; }
     public DateTime CreatedAt { get; set; }
     public DateTime? DeletedAt { get; set; }
