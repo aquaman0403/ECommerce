@@ -2,6 +2,7 @@ using ECommerce.Application.Common.DTOs;
 using ECommerce.Application.Common.Models;
 using ECommerce.Application.Features.Auth.Commands.Login;
 using ECommerce.Application.Features.Auth.Commands.Register;
+using ECommerce.Application.Features.Auth.Commands.VerifyOtp;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 
@@ -37,6 +38,17 @@ public class AuthController(ISender mediator) : ControllerBase
         };
         Response.Cookies.Append("RefreshToken", result.RefreshToken, cookieOptions);
         var response = ApiResponse<object>.Success(result, "Đăng nhập thành công.");
+        return Ok(response);
+    }
+    
+    [HttpPost("verify-otp")]
+    [ProducesResponseType(typeof(ApiResponse<UserDto>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> VerifyOtp(VerifyOtpCommand command)
+    {
+        var userDto = await mediator.Send(command);
+        var response = ApiResponse<UserDto>.Success(userDto, "Xác thực tài khoản thành công.");
         return Ok(response);
     }
 }

@@ -31,9 +31,9 @@ public class ExceptionHandlerMiddleware : IMiddleware
     private static Task HandleExceptionAsync(HttpContext context, Exception exception)
     {
         context.Response.ContentType = "application/json";
-        HttpStatusCode statusCode = HttpStatusCode.InternalServerError;
+        var statusCode = HttpStatusCode.InternalServerError;
         string message;
-        string errorCode = ErrorCodes.InternalError;
+        var errorCode = ErrorCodes.InternalError;
         object? errors = null;
 
         switch (exception)
