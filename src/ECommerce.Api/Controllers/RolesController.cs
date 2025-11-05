@@ -1,6 +1,7 @@
 ﻿using ECommerce.Application.Common.DTOs;
 using ECommerce.Application.Common.Models;
 using ECommerce.Application.Features.Administration.Roles.Commands.CreateRole;
+using ECommerce.Application.Features.Administration.Roles.Commands.DeleteRole;
 using ECommerce.Application.Features.Administration.Roles.Commands.UpdateRole;
 using ECommerce.Application.Features.Administration.Roles.Commands.UpdateRolePermissions;
 using ECommerce.Application.Features.Administration.Roles.Queries.GetRoleById;
@@ -83,5 +84,12 @@ public class RolesController(ISender mediator) : ControllerBase
         };
         await mediator.Send(command);
         return Ok(ApiResponse.Success("Cập nhật quyền hạn thành công."));
+    }
+
+    [HttpDelete("{id:guid}")]
+    public async Task<IActionResult> DeleteRole(Guid id)
+    {
+        await mediator.Send(new DeleteRoleCommand { Id = id });
+        return Ok($"Xoá role {id} thành công");
     }
 }

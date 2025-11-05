@@ -1,17 +1,17 @@
-﻿using ECommerce.Api.Extensions;
+﻿using ECommerce.Application.Common.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ECommerce.Api.Controllers;
 
 [ApiController]
-[Route("api/[controller]")]
-public class TestController(ILogger<TestController> logger) : ControllerBase
+[Route("api/test")]
+public class TestController(ILogger<TestController> logger, ICurrentUserService currentUserService) : ControllerBase
 {
     [HttpGet]
     public IActionResult Get()
     {
         logger.LogInformation("Get called");
-        var userId = User.GetUserId();
+        var userId = currentUserService.UserId;
         return Ok(userId);
     }
 }

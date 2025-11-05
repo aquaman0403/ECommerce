@@ -165,6 +165,7 @@ if (app.Environment.IsDevelopment())
         c.SwaggerEndpoint("/swagger/v1/swagger.json", "Ecommerce API v1");
         c.DisplayOperationId();
         c.DisplayRequestDuration();
+        c.EnablePersistAuthorization();
     });
 }
 
