@@ -4,9 +4,9 @@ using Microsoft.EntityFrameworkCore;
 
 namespace ECommerce.Infrastructure.Persistence;
 
-public class AppDbContextInitializer
+public abstract class AppDbContextInitializer
 {
-    public async Task SeedAsync(AppDbContext context)
+    public static async Task SeedAsync(AppDbContext context)
     {
         var passwordHasher = new PasswordHasher<AppUser>();
         

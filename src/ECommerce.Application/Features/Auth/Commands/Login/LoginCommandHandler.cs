@@ -11,34 +11,23 @@ using Microsoft.IdentityModel.JsonWebTokens;
 
 namespace ECommerce.Application.Features.Auth.Commands.Login;
 
-public class LoginCommandHandler : IRequestHandler<LoginCommand, AuthResponse>
+public class LoginCommandHandler(
+    UserManager<AppUser> userManager,
+    IJwtTokenGenerator jwtTokenGenerator,
+    RoleManager<AppRole> roleManager,
+    IMapper mapper)
+    : IRequestHandler<LoginCommand, AuthResponse>
 {
-    private readonly UserManager<AppUser> _userManager;
-    private readonly RoleManager<AppRole> _roleManager;
-    private readonly IJwtTokenGenerator _jwtTokenGenerator;
-    private readonly IApplicationDbContext _context;
-    private readonly IMapper _mapper;
-
-    public LoginCommandHandler(UserManager<AppUser> userManager, IJwtTokenGenerator jwtTokenGenerator,
-        IApplicationDbContext context, RoleManager<AppRole> roleManager, IMapper mapper)
-    {
-        _userManager = userManager;
-        _jwtTokenGenerator = jwtTokenGenerator;
-        _context = context;
-        _roleManager = roleManager;
-        _mapper = mapper;
-    }
-
     public async Task<AuthResponse> Handle(LoginCommand request, CancellationToken cancellationToken)
     {
-        var user = await _userManager.FindByEmailAsync(request.Email);
-        if (user is not { IsActive: true } || !await _userManager.CheckPasswordAsync(user, request.Password))
+        var user = await userManager.FindByEmailAsync(request.Email);
+        if (user is not { IsActive: true } || !await userManager.CheckPasswordAsync(user, request.Password))
         {
             throw new UnauthorizedException("Email hoặc mật khẩu không hợp lệ.");
         }
 
         // Lấy role
-        var roles = await _userManager.GetRolesAsync(user);
+        var roles = await userManager.GetRolesAsync(user);
 
         // Tạo danh sách claims cơ bản
         var claims = new List<Claim>
@@ -55,26 +44,26 @@ public class LoginCommandHandler : IRequestHandler<LoginCommand, AuthResponse>
         // Thêm các Permissions Claim từ role
         foreach (var roleName in roles)
         {
-            var role = await _roleManager.FindByNameAsync(roleName);
+            var role = await roleManager.FindByNameAsync(roleName);
             if (role == null) continue;
-            var roleClaims = await _roleManager.GetClaimsAsync(role);
+            var roleClaims = await roleManager.GetClaimsAsync(role);
             var permissionClaims = roleClaims.Where(c => c.Type == Permissions.ClaimType);
             claims.AddRange(permissionClaims);
         }
 
         // Tạo AccessToken
-        var accessToken = _jwtTokenGenerator.GenerateAccessToken(claims);
+        var accessToken = jwtTokenGenerator.GenerateAccessToken(claims);
 
         // Tao RefreshToken
-        var refreshToken = _jwtTokenGenerator.GenerateRefreshToken();
+        var refreshToken = jwtTokenGenerator.GenerateRefreshToken();
 
         // Lưu RefreshToken vào AppUser
         user.RefreshToken = refreshToken;
         user.RefreshTokenExpiryTime = DateTime.UtcNow.AddDays(14);
         user.LastLoginDate = DateTime.UtcNow;
-        await _userManager.UpdateAsync(user);
-        
-        var userDto = _mapper.Map<UserDto>(user);
+        await userManager.UpdateAsync(user);
+
+        var userDto = mapper.Map<UserDto>(user);
         userDto.Roles = roles.ToList();
 
         return new AuthResponse

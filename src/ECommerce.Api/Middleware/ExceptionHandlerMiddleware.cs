@@ -6,15 +6,8 @@ using System.Text.Json;
 
 namespace ECommerce.Api.Middleware;
 
-public class ExceptionHandlerMiddleware : IMiddleware
+public class ExceptionHandlerMiddleware(ILogger<ExceptionHandlerMiddleware> logger) : IMiddleware
 {
-    private readonly ILogger<ExceptionHandlerMiddleware> _logger;
-
-    public ExceptionHandlerMiddleware(ILogger<ExceptionHandlerMiddleware> logger)
-    {
-        _logger = logger;
-    }
-
     public async Task InvokeAsync(HttpContext context, RequestDelegate next)
     {
         try
@@ -23,7 +16,7 @@ public class ExceptionHandlerMiddleware : IMiddleware
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Lỗi không xác định: {Message}", ex.Message);
+            logger.LogError(ex, "Lỗi không xác định: {Message}", ex.Message);
             await HandleExceptionAsync(context, ex);
         }
     }
@@ -53,15 +46,15 @@ public class ExceptionHandlerMiddleware : IMiddleware
                 {
                     case BadRequestException _:
                         statusCode = HttpStatusCode.BadRequest;
-                        errors = new Dictionary<string, string[]> { { "Error", new[] { apiException.Message } } };
+                        errors = new Dictionary<string, string[]> { { "Error", [apiException.Message] } };
                         break;
                     case UnauthorizedException _:
                         statusCode = HttpStatusCode.Unauthorized;
-                        errors = new Dictionary<string, string[]> { { "Error", new[] { apiException.Message } } };
+                        errors = new Dictionary<string, string[]> { { "Error", [apiException.Message] } };
                         break;
                     case NotFoundException _:
                         statusCode = HttpStatusCode.NotFound;
-                        errors = new Dictionary<string, string[]> { { "Error", new[] { apiException.Message } } };
+                        errors = new Dictionary<string, string[]> { { "Error", [apiException.Message] } };
                         break;
                 }
 

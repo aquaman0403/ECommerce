@@ -10,7 +10,7 @@ public static class MigrationManager
         using var scope = app.Services.CreateScope();
         var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
         await context.Database.MigrateAsync();
-        await new AppDbContextInitializer().SeedAsync(context);
+        await AppDbContextInitializer.SeedAsync(context);
         return app;
     }
 }

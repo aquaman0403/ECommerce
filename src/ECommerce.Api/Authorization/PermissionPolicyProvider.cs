@@ -3,24 +3,17 @@ using Microsoft.Extensions.Options;
 
 namespace ECommerce.Api.Authorization;
 
-public class PermissionPolicyProvider : IAuthorizationPolicyProvider
+public class PermissionPolicyProvider(IOptions<AuthorizationOptions> options) : IAuthorizationPolicyProvider
 {
-    public DefaultAuthorizationPolicyProvider FallbackPolicyProvider { get; }
+    private DefaultAuthorizationPolicyProvider FallbackPolicyProvider { get; } = new(options);
 
-    public PermissionPolicyProvider(IOptions<AuthorizationOptions> options)
-    {
-        FallbackPolicyProvider = new DefaultAuthorizationPolicyProvider(options);
-    }
-    
     public Task<AuthorizationPolicy?> GetPolicyAsync(string policyName)
     {
-        if (policyName.StartsWith("Permission", StringComparison.OrdinalIgnoreCase))
-        {
-            var policy = new AuthorizationPolicyBuilder();
-            policy.AddRequirements(new PermissionRequirement(policyName));
-            return Task.FromResult(policy.Build())!;
-        }
-        return FallbackPolicyProvider.GetPolicyAsync(policyName);
+        if (!policyName.StartsWith("Permission", StringComparison.OrdinalIgnoreCase))
+            return FallbackPolicyProvider.GetPolicyAsync(policyName);
+        var policy = new AuthorizationPolicyBuilder();
+        policy.AddRequirements(new PermissionRequirement(policyName));
+        return Task.FromResult(policy.Build())!;
     }
 
     public Task<AuthorizationPolicy> GetDefaultPolicyAsync()

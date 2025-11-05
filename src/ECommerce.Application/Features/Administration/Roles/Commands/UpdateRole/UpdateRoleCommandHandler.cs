@@ -5,18 +5,11 @@ using Microsoft.AspNetCore.Identity;
 
 namespace ECommerce.Application.Features.Administration.Roles.Commands.UpdateRole;
 
-public class UpdateRoleCommandHandler : IRequestHandler<UpdateRoleCommand>
+public class UpdateRoleCommandHandler(RoleManager<AppRole> roleManager) : IRequestHandler<UpdateRoleCommand>
 {
-    private readonly RoleManager<AppRole> _roleManager;
-
-    public UpdateRoleCommandHandler(RoleManager<AppRole> roleManager)
-    {
-        _roleManager = roleManager;
-    }
-    
     public async Task Handle(UpdateRoleCommand request, CancellationToken cancellationToken)
     {
-        var role = await _roleManager.FindByIdAsync(request.Id.ToString());
+        var role = await roleManager.FindByIdAsync(request.Id.ToString());
         if (role == null)
         {
             throw new NotFoundException(nameof(AppRole), request.Id);
@@ -26,6 +19,6 @@ public class UpdateRoleCommandHandler : IRequestHandler<UpdateRoleCommand>
         role.NormalizedName = request.Name.ToUpperInvariant();
         role.DisplayName = request.DisplayName!;
 
-        await _roleManager.UpdateAsync(role);
+        await roleManager.UpdateAsync(role);
     }
 }
