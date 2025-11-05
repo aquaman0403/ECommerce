@@ -1,15 +1,18 @@
 using ECommerce.Application.Common.DTOs;
 using ECommerce.Application.Common.Models;
+using ECommerce.Application.Features.Auth.Commands.ChangePassword;
 using ECommerce.Application.Features.Auth.Commands.Login;
 using ECommerce.Application.Features.Auth.Commands.Register;
 using ECommerce.Application.Features.Auth.Commands.VerifyOtp;
+using ECommerce.Application.Features.Auth.Queries.GetMyProfile;
 using MediatR;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ECommerce.Api.Controllers;
 
 [ApiController]
-[Route("api/[controller]")]
+[Route("api/auth")]
 public class AuthController(ISender mediator) : ControllerBase
 {
     [HttpPost("register")]
@@ -50,5 +53,21 @@ public class AuthController(ISender mediator) : ControllerBase
         var userDto = await mediator.Send(command);
         var response = ApiResponse<UserDto>.Success(userDto, "Xác thực tài khoản thành công.");
         return Ok(response);
+    }
+
+    [HttpGet("me")]
+    [Authorize]
+    public async Task<IActionResult> GetMyProfile()
+    {
+        var userDto = await mediator.Send(new GetMyProfileQuery());
+        return Ok(ApiResponse<UserDto>.Success(userDto, "Lấy thông tin thành công"));
+    }
+
+    [HttpPost("change-password")]
+    [Authorize]
+    public async Task<IActionResult> ChangePassword(ChangePasswordCommand command)
+    {
+        await mediator.Send(command);
+        return Ok(ApiResponse.Success("Đổi mật khẩu thành công"));
     }
 }
