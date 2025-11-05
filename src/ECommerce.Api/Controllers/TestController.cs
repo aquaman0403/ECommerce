@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using ECommerce.Api.Extensions;
+using Microsoft.AspNetCore.Mvc;
 
 namespace ECommerce.Api.Controllers;
 
@@ -16,6 +17,7 @@ public class TestController: ControllerBase
     public IActionResult Get()
     {
         _logger.LogInformation("Get called");
-        return Ok();
+        var userId = User.GetUserId();
+        return Ok(userId);
     }
 }

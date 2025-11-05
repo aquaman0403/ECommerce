@@ -32,7 +32,7 @@ public class LoginCommandHandler : IRequestHandler<LoginCommand, AuthResponse>
     public async Task<AuthResponse> Handle(LoginCommand request, CancellationToken cancellationToken)
     {
         var user = await _userManager.FindByEmailAsync(request.Email);
-        if (user == null || !user.IsActive || !await _userManager.CheckPasswordAsync(user, request.Password))
+        if (user is not { IsActive: true } || !await _userManager.CheckPasswordAsync(user, request.Password))
         {
             throw new UnauthorizedException("Email hoặc mật khẩu không hợp lệ.");
         }
@@ -55,13 +55,11 @@ public class LoginCommandHandler : IRequestHandler<LoginCommand, AuthResponse>
         // Thêm các Permissions Claim từ role
         foreach (var roleName in roles)
         {
-            var role = await _userManager.FindByNameAsync(roleName);
-            if (role != null)
-            {
-                var roleClaims = await _userManager.GetClaimsAsync(role);
-                var permissionClaims = roleClaims.Where(c => c.Type == Permissions.ClaimType);
-                claims.AddRange(permissionClaims);
-            }
+            var role = await _roleManager.FindByNameAsync(roleName);
+            if (role == null) continue;
+            var roleClaims = await _roleManager.GetClaimsAsync(role);
+            var permissionClaims = roleClaims.Where(c => c.Type == Permissions.ClaimType);
+            claims.AddRange(permissionClaims);
         }
 
         // Tạo AccessToken

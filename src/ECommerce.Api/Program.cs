@@ -1,4 +1,5 @@
 using System.Text;
+using System.Text.Json;
 using ECommerce.Api;
 using ECommerce.Api.Authorization;
 using ECommerce.Application.Common.Interfaces;
@@ -15,11 +16,13 @@ using Microsoft.OpenApi.Models;
 using Swashbuckle.AspNetCore.SwaggerGen;
 using ECommerce.Api.Middleware;
 using ECommerce.Application.Common.Mappings;
+using ECommerce.Application.Common.Models;
 using ECommerce.Application.Features.Auth.Commands.Login;
+using ECommerce.Domain.Common;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddDbContext<AppDbContext>(options => 
+builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("ECommerceConnectionString")));
 
 builder.Services.AddSingleton<ExceptionHandlerMiddleware>();
@@ -33,7 +36,7 @@ builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(Login
 builder.Services.Configure<MailSettings>(builder.Configuration.GetSection("MailSettings"));
 builder.Services.AddTransient<IEmailService, EmailService>();
 
-builder.Services.AddAutoMapper(typeof(MappingProfile)); 
+builder.Services.AddAutoMapper(typeof(MappingProfile));
 
 // Authentication and Author
 builder.Services.Configure<JwtTokenSettings>(builder.Configuration.GetSection("JwtTokenSettings"));
@@ -42,7 +45,8 @@ builder.Services.AddScoped<UserManager<AppUser>, UserManager<AppUser>>();
 builder.Services.AddScoped<RoleManager<AppRole>, RoleManager<AppRole>>();
 builder.Services.AddScoped<IJwtTokenGenerator, JwtTokenGenerator>();
 
-builder.Services.AddIdentity<AppUser, AppRole>(options => options.SignIn.RequireConfirmedAccount = true)
+builder.Services
+    .AddIdentity<AppUser, AppRole>(options => options.SignIn.RequireConfirmedAccount = true)
     .AddEntityFrameworkStores<AppDbContext>()
     .AddDefaultTokenProviders();
 
@@ -113,7 +117,37 @@ builder.Services.AddAuthentication(options =>
     {
         ValidIssuer = builder.Configuration["JwtTokenSettings:Issuer"],
         ValidAudience = builder.Configuration["JwtTokenSettings:Audience"],
-        IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(builder.Configuration["JwtTokenSettings:Key"] ?? throw new InvalidOperationException("JWT signing key is not configured.")))
+        IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(
+            builder.Configuration["JwtTokenSettings:Key"] ??
+            throw new InvalidOperationException("JWT signing key is not configured.")))
+    };
+    cfg.Events = new JwtBearerEvents
+    {
+        OnChallenge = context =>
+        {
+            context.HandleResponse();
+            context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+            context.Response.ContentType = "application/json";
+            var response = ApiResponse.Fail(
+                "Bạn cần được xác thực để truy cập tài nguyên này.",
+                ErrorCodes.Unauthorized,
+                new Dictionary<string, string[]>
+                    { { "Error", ["Access Token không được cung cấp hoặc không hợp lệ."] } }
+            );
+            return context.Response.WriteAsync(JsonSerializer.Serialize(response));
+        },
+        OnForbidden = context =>
+        {
+            context.Response.StatusCode = StatusCodes.Status403Forbidden;
+            context.Response.ContentType = "application/json";
+
+            var response = ApiResponse.Fail(
+                "Bạn không có quyền truy cập tài nguyên này.",
+                ErrorCodes.Forbidden,
+                new Dictionary<string, string[]> { { "Error", ["Quyền hạn không đủ."] } }
+            );
+            return context.Response.WriteAsync(JsonSerializer.Serialize(response));
+        }
     };
 });
 
