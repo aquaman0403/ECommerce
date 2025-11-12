@@ -16,8 +16,8 @@ public class PagedResult<T>
 {
     public List<T> Data { get; set; }
     public PaginationMetadata Metadata { get; set; }
-    
-    private PagedResult(List<T> items, int count, int pageNumber, int? pageSize)
+
+    public PagedResult(List<T> items, int count, int pageNumber, int? pageSize)
     {
         Data = items;
         var totalPages = 1;
