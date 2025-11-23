@@ -10,7 +10,9 @@ public class Product : AuditableEntity<int>
     [Required]
     [MaxLength(256)]
     public string Name { get; set; }
-    public string? Description { get; set; }
+    public string? ShortDescription { get; set; }
+    public string? LongDescription { get; set; }
+    public string Slug { get; set; }
 
     [MaxLength(512)]
     public string Summary { get; set; }
@@ -20,6 +22,7 @@ public class Product : AuditableEntity<int>
     public int? BrandId { get; set; }
     public bool IsPublished { get; set; } = false;
     public bool IsFeatured { get; set; } = false;
+    public bool IsDeleted { get; set; } = false;
 
     public virtual Category Category { get; set; } = null!;
     public virtual Brand? Brand { get; set; }

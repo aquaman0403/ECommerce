@@ -12,65 +12,65 @@ using Microsoft.IdentityModel.JsonWebTokens;
 namespace ECommerce.Application.Features.Auth.Commands.Login;
 
 public class LoginCommandHandler(
-    UserManager<AppUser> userManager,
-    IJwtTokenGenerator jwtTokenGenerator,
-    RoleManager<AppRole> roleManager,
-    IMapper mapper)
-    : IRequestHandler<LoginCommand, AuthResponse>
+	UserManager<AppUser> userManager,
+	IJwtTokenGenerator jwtTokenGenerator,
+	RoleManager<AppRole> roleManager,
+	IMapper mapper)
+	: IRequestHandler<LoginCommand, AuthResponse>
 {
-    public async Task<AuthResponse> Handle(LoginCommand request, CancellationToken cancellationToken)
-    {
-        var user = await userManager.FindByEmailAsync(request.Email);
-        if (user is not { IsActive: true } || !await userManager.CheckPasswordAsync(user, request.Password))
-        {
+	public async Task<AuthResponse> Handle(LoginCommand request, CancellationToken cancellationToken)
+	{
+		var user = await userManager.FindByEmailAsync(request.Email);
+		if (user is not { IsActive: true } || !await userManager.CheckPasswordAsync(user, request.Password))
+		{
             throw new UnauthorizedException("Email hoặc mật khẩu không hợp lệ.");
-        }
+		}
 
-        // Lấy role
-        var roles = await userManager.GetRolesAsync(user);
+        // Lấy role 
+		var roles = await userManager.GetRolesAsync(user);
 
         // Tạo danh sách claims cơ bản
-        var claims = new List<Claim>
-        {
-            new(JwtRegisteredClaimNames.Sub, user.Id.ToString()),
-            new(JwtRegisteredClaimNames.Email, user.Email!),
-            new(JwtRegisteredClaimNames.Name, user.GetFullName()),
-            new(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString())
-        };
+		var claims = new List<Claim>
+		{
+			new(JwtRegisteredClaimNames.Sub, user.Id.ToString()),
+			new(JwtRegisteredClaimNames.Email, user.Email!),
+			new(JwtRegisteredClaimNames.Name, user.GetFullName()),
+			new(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString())
+		};
 
-        // Thêm roles vào claims
-        claims.AddRange(roles.Select(role => new Claim(ClaimTypes.Role, role)));
+		// Thêm roles vào claims
+		claims.AddRange(roles.Select(role => new Claim(ClaimTypes.Role, role)));
 
         // Thêm các Permissions Claim từ role
-        foreach (var roleName in roles)
-        {
-            var role = await roleManager.FindByNameAsync(roleName);
-            if (role == null) continue;
-            var roleClaims = await roleManager.GetClaimsAsync(role);
-            var permissionClaims = roleClaims.Where(c => c.Type == Permissions.ClaimType);
-            claims.AddRange(permissionClaims);
-        }
+		foreach (var roleName in roles)
+		{
+			var role = await roleManager.FindByNameAsync(roleName);
+			if (role == null) continue;
+			var roleClaims = await roleManager.GetClaimsAsync(role);
+			var permissionClaims = roleClaims.Where(c => c.Type == Permissions.ClaimType);
+			claims.AddRange(permissionClaims);
+		}
 
         // Tạo AccessToken
-        var accessToken = jwtTokenGenerator.GenerateAccessToken(claims);
+		var accessToken = jwtTokenGenerator.GenerateAccessToken(claims);
 
-        // Tao RefreshToken
-        var refreshToken = jwtTokenGenerator.GenerateRefreshToken();
+		// Tao RefreshToken
+		var refreshToken = jwtTokenGenerator.GenerateRefreshToken();
 
         // Lưu RefreshToken vào AppUser
-        user.RefreshToken = refreshToken;
-        user.RefreshTokenExpiryTime = DateTime.UtcNow.AddDays(14);
-        user.LastLoginDate = DateTime.UtcNow;
-        await userManager.UpdateAsync(user);
+		user.RefreshToken = refreshToken;
+		user.RefreshTokenExpiryTime = DateTime.UtcNow.AddDays(14);
+		user.LastLoginDate = DateTime.UtcNow;
+		await userManager.UpdateAsync(user);
 
-        var userDto = mapper.Map<UserDto>(user);
-        userDto.Roles = roles.ToList();
+		var userDto = mapper.Map<UserDto>(user);
+		userDto.Roles = [.. roles];
 
-        return new AuthResponse
-        {
-            AccessToken = accessToken,
-            RefreshToken = refreshToken,
-            User = userDto
-        };
-    }
+		return new AuthResponse
+		{
+			AccessToken = accessToken,
+			RefreshToken = refreshToken,
+			User = userDto
+		};
+	}
 }

@@ -13,14 +13,14 @@ using Microsoft.AspNetCore.Mvc;
 namespace ECommerce.Api.Controllers;
 
 [ApiController]
-[Route("api/users")]
+[Route("api/v1/users")]
 [Authorize(Permissions.Administration.ManageUsers)]
-public class UserController(ISender mediator) : ControllerBase
+public class UserController : ApiControllerBase
 {
     [HttpPut("{id:guid}/toggle-active")]
     public async Task<IActionResult> ToggleUserActiveStatus(Guid id)
     {
-        var newStatus = await mediator.Send(new ToggleUserActiveStatusCommand { UserId = id });
+        var newStatus = await Mediator.Send(new ToggleUserActiveStatusCommand { UserId = id });
         return Ok(ApiResponse<bool>.Success(newStatus,
             newStatus ? "Kích hoạt người dùng thành công" : "Vô hiệu hóa người dùng thành công."));
     }
@@ -34,28 +34,28 @@ public class UserController(ISender mediator) : ControllerBase
             Roles = roles
         };
 
-        await mediator.Send(command);
+        await Mediator.Send(command);
         return Ok(ApiResponse.Success("Cập nhật vai trò người dùng thành công."));
     }
 
     [HttpDelete("{id:guid}")]
     public async Task<IActionResult> DeleteUser(Guid id)
     {
-        await mediator.Send(new DeleteUserCommand { UserId = id });
+        await Mediator.Send(new DeleteUserCommand { UserId = id });
         return Ok(ApiResponse.Success("Xoá người dùng thành công"));
     }
 
     [HttpGet("{id:guid}")]
     public async Task<IActionResult> GetUserById(Guid id)
     {
-        var userDto = await mediator.Send(new GetUserByIdQuery { UserId = id });
+        var userDto = await Mediator.Send(new GetUserByIdQuery { UserId = id });
         return Ok(ApiResponse<UserDto>.Success(userDto));
     }
 
     [HttpGet("paging")]
     public async Task<IActionResult> GetUsersPaging([FromQuery] GetUsersWithPaginationQuery query)
     {
-        var pagedResult = await mediator.Send(query);
+        var pagedResult = await Mediator.Send(query);
         return Ok(ApiResponse<PagedResult<UserDto>>.Success(pagedResult, "Lấy danh sách người dùng thành công."));
     }
 }

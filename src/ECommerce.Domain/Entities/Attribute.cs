@@ -12,7 +12,7 @@ public class Attribute : BaseEntity<int>
     [Required]
     [MaxLength(128)]
     public string Label { get; set; } = string.Empty;
-    public int DisplayOrder { get; set; } = 0;
+    public int DisplayOrder { get; set; }
 
     public virtual ICollection<AttributeValue> AttributeValues { get; set; } = new List<AttributeValue>();
 }

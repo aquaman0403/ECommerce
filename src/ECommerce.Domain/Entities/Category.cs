@@ -15,6 +15,7 @@ public class Category : AuditableEntity<int>
     [MaxLength(512)]
     public string? ImageUrl { get; set; }
     public bool IsPublished { get; set; } = false;
+    public bool IsDeleted { get; set; } = false;
     public int DisplayOrder { get; set; } = 0;
 
     public virtual Category? ParentCategory { get; set; }

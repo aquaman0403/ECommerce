@@ -5,22 +5,21 @@ using ECommerce.Application.Features.Auth.Commands.Login;
 using ECommerce.Application.Features.Auth.Commands.Register;
 using ECommerce.Application.Features.Auth.Commands.VerifyOtp;
 using ECommerce.Application.Features.Auth.Queries.GetMyProfile;
-using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ECommerce.Api.Controllers;
 
 [ApiController]
-[Route("api/auth")]
-public class AuthController(ISender mediator) : ControllerBase
+[Route("api/v1/auth")]
+public class AuthController : ApiControllerBase
 {
     [HttpPost("register")]
     [ProducesResponseType(typeof(ApiResponse<UserDto>), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> Register(RegisterCommand command)
     {
-        var userDto = await mediator.Send(command);
+        var userDto = await Mediator.Send(command);
         var response = ApiResponse<UserDto>.Success(userDto, "Đăng ký thành công.");
         return CreatedAtAction(nameof(Register), new { id = userDto.Id }, response);
     }
@@ -31,7 +30,7 @@ public class AuthController(ISender mediator) : ControllerBase
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     public async Task<IActionResult> Login(LoginCommand command)
     {
-        var result = await mediator.Send(command);
+        var result = await Mediator.Send(command);
         var cookieOptions = new CookieOptions
         {
             HttpOnly = true,
@@ -50,7 +49,7 @@ public class AuthController(ISender mediator) : ControllerBase
     [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status404NotFound)]
     public async Task<IActionResult> VerifyOtp(VerifyOtpCommand command)
     {
-        var userDto = await mediator.Send(command);
+        var userDto = await Mediator.Send(command);
         var response = ApiResponse<UserDto>.Success(userDto, "Xác thực tài khoản thành công.");
         return Ok(response);
     }
@@ -59,7 +58,7 @@ public class AuthController(ISender mediator) : ControllerBase
     [Authorize]
     public async Task<IActionResult> GetMyProfile()
     {
-        var userDto = await mediator.Send(new GetMyProfileQuery());
+        var userDto = await Mediator.Send(new GetMyProfileQuery());
         return Ok(ApiResponse<UserDto>.Success(userDto, "Lấy thông tin thành công"));
     }
 
@@ -67,7 +66,7 @@ public class AuthController(ISender mediator) : ControllerBase
     [Authorize]
     public async Task<IActionResult> ChangePassword(ChangePasswordCommand command)
     {
-        await mediator.Send(command);
+        await Mediator.Send(command);
         return Ok(ApiResponse.Success("Đổi mật khẩu thành công"));
     }
 }

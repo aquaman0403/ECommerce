@@ -20,6 +20,8 @@ using ECommerce.Application.Common.Mappings;
 using ECommerce.Application.Common.Models;
 using ECommerce.Application.Features.Auth.Commands.Login;
 using ECommerce.Domain.Common;
+using ECommerce.Domain.Interfaces;
+using ECommerce.Infrastructure.Persistence.Repositories;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -36,6 +38,11 @@ builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(Login
 // Mail Config
 builder.Services.Configure<MailSettings>(builder.Configuration.GetSection("MailSettings"));
 builder.Services.AddTransient<IEmailService, EmailService>();
+
+// Repository Patern and Unit of Work
+builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
+builder.Services.AddScoped<ICategoryRepository, CategoryRepository>();
+builder.Services.AddScoped<IProductRepository, ProductRepository>();
 
 builder.Services.AddAutoMapper(typeof(MappingProfile));
 

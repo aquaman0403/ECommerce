@@ -9,21 +9,20 @@ using ECommerce.Application.Features.Administration.Roles.Queries.GetRolePermiss
 using ECommerce.Application.Features.Administration.Roles.Queries.GetRolesWithPagination;
 using ECommerce.Application.Features.Administration.Roles.Shared;
 using ECommerce.Domain.Common;
-using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ECommerce.Api.Controllers;
 
 [ApiController]
-[Route("api/roles")]
+[Route("api/v1/roles")]
 [Authorize(Permissions.Administration.ManageRoles)]
-public class RolesController(ISender mediator) : ControllerBase
+public class RolesController : ApiControllerBase
 {
     [HttpGet("{id:guid}")]
     public async Task<IActionResult> GetRoleById(Guid id)
     {
-        var roleDto = await mediator.Send(new GetRoleByIdQuery { Id = id });
+        var roleDto = await Mediator.Send(new GetRoleByIdQuery { Id = id });
         return Ok(ApiResponse<RoleDto>.Success(roleDto));
     }
 
@@ -40,7 +39,7 @@ public class RolesController(ISender mediator) : ControllerBase
             PageSize = pageSize
         };
 
-        var pagedResult = await mediator.Send(query);
+        var pagedResult = await Mediator.Send(query);
         
         return Ok(ApiResponse<PagedResult<RoleDto>>.Success(pagedResult, "Lấy danh sách thành công"));
     }
@@ -48,7 +47,7 @@ public class RolesController(ISender mediator) : ControllerBase
     [HttpPost]
     public async Task<IActionResult> CreateRole([FromBody] CreateRoleCommand command)
     {
-        var role = await mediator.Send(command);
+        var role = await Mediator.Send(command);
         var response = ApiResponse<RoleDto>.Success(role, "Tạo role mới thành công");
         return CreatedAtAction(nameof(GetRoleById), new { id = role.Id }, response);
     }
@@ -63,14 +62,14 @@ public class RolesController(ISender mediator) : ControllerBase
             DisplayName = request.DisplayName
         };
 
-        await mediator.Send(command);
+        await Mediator.Send(command);
         return Ok(ApiResponse<object>.Success(command, "Cập nhật thành công"));
     }
 
     [HttpGet("{roleId:guid}/permissions")]
     public async Task<ActionResult<PermissionDto>> GetAllRolePermissions(Guid roleId)
     {
-        var permissionDto = await mediator.Send(new GetRolePermissionsQuery { RoleId = roleId });
+        var permissionDto = await Mediator.Send(new GetRolePermissionsQuery { RoleId = roleId });
         return Ok(ApiResponse<PermissionDto>.Success(permissionDto));
     }
 
@@ -82,14 +81,14 @@ public class RolesController(ISender mediator) : ControllerBase
             RoleId = roleId,
             RoleClaims = request.RoleClaims
         };
-        await mediator.Send(command);
+        await Mediator.Send(command);
         return Ok(ApiResponse.Success("Cập nhật quyền hạn thành công."));
     }
 
     [HttpDelete("{id:guid}")]
     public async Task<IActionResult> DeleteRole(Guid id)
     {
-        await mediator.Send(new DeleteRoleCommand { Id = id });
+        await Mediator.Send(new DeleteRoleCommand { Id = id });
         return Ok($"Xoá role {id} thành công");
     }
 }

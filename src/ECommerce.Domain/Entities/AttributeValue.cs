@@ -10,7 +10,7 @@ public class AttributeValue : BaseEntity<int>
     [Required]
     [MaxLength(255)]
     public string Value { get; set; } = string.Empty;
-    public int DisplayOrder { get; set; } = 0;
+    public int DisplayOrder { get; set; }
 
     [MaxLength(32)]
     public string? ColorCode { get; set; }
