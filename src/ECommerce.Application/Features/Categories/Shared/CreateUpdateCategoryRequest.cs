@@ -15,5 +15,5 @@ public class CreateUpdateCategoryRequest
 
     public bool IsPublished { get; set; } = false;
     public int DisplayOrder { get; set; } = 0;
-    public int? ParentId { get; set; }
+    public Guid? ParentId { get; set; }
 }

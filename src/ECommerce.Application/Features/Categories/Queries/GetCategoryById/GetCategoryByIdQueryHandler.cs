@@ -13,7 +13,7 @@ public class GetCategoryByIdQueryHandler(IUnitOfWork unitOfWork, IMapper mapper)
     public async Task<CategoryDto> Handle(GetCategoryByIdQuery request, CancellationToken cancellationToken)
     {
         var category = await unitOfWork.Categories.GetCategoryWithSubCategoriesAsync(request.Id);
-        return category is { IsPublished: false }
+        return category == null
             ? throw new NotFoundException(nameof(Category), request.Id)
             : mapper.Map<CategoryDto>(category);
     }

@@ -4,11 +4,11 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace ECommerce.Domain.Entities;
 
-public class OrderItem : AuditableEntity<int>
+public class OrderItem : AuditableEntity<Guid>
 {
-    public int OrderId { get; set; }
-    public int SkuId { get; set; }
-    public int Quantity { get; set; }
+    public Guid OrderId { get; set; }
+    public Guid SkuId { get; set; }
+    public Guid Quantity { get; set; }
 
     [Column(TypeName = "decimal(18,2)")]
     public decimal Price { get; set; }

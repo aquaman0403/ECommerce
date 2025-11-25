@@ -5,5 +5,5 @@ namespace ECommerce.Application.Features.Categories.Queries.GetSubCategories;
 
 public class GetSubCategoriesQuery : IRequest<List<CategoryDto>>
 {
-    public int ParentId { get; set; }
+    public Guid ParentId { get; set; }
 }

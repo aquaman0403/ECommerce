@@ -3,7 +3,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace ECommerce.Domain.Entities;
 
-public class Cart : AuditableEntity<int>
+public class Cart : AuditableEntity<Guid>
 {
     public Guid? UserId { get; set; }
 
@@ -12,7 +12,7 @@ public class Cart : AuditableEntity<int>
 
     [MaxLength(32)]
     public string? CouponCode { get; set; }
-    public int? CouponId { get; set; }
+    public Guid? CouponId { get; set; }
 
     public virtual AppUser? User { get; set; }
     public virtual Coupon? Coupon { get; set; }

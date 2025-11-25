@@ -3,11 +3,11 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace ECommerce.Domain.Entities;
 
-public class CartItem : AuditableEntity<int>
+public class CartItem : AuditableEntity<Guid>
 {
-    public int CartId { get; set; }
-    public int SkuId { get; set; }
-    public int Quantity { get; set; }
+    public Guid CartId { get; set; }
+    public Guid SkuId { get; set; }
+    public Guid Quantity { get; set; }
 
     [Column(TypeName = "decimal(18,2)")]
     public decimal Price { get; set; }

@@ -3,9 +3,9 @@ using System.ComponentModel.DataAnnotations;
 
 namespace ECommerce.Domain.Entities;
 
-public class AttributeValue : BaseEntity<int>
+public class AttributeValue : BaseEntity<Guid>
 {
-    public int AttributeId { get; set; }
+    public Guid AttributeId { get; set; }
 
     [Required]
     [MaxLength(255)]

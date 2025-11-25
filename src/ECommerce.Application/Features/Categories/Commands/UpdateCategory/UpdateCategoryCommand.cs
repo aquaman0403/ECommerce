@@ -6,5 +6,5 @@ namespace ECommerce.Application.Features.Categories.Commands.UpdateCategory;
 
 public class UpdateCategoryCommand : CreateUpdateCategoryRequest, IRequest<CategoryDto>
 {
-    public int Id { get; set; }
+    public Guid Id { get; set; }
 }

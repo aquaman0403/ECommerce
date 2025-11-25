@@ -4,9 +4,9 @@ using ECommerce.Application.Features.Categories.Commands.CreateCategory;
 using ECommerce.Application.Features.Categories.Commands.DeleteCategory;
 using ECommerce.Application.Features.Categories.Commands.UpdateCategory;
 using ECommerce.Application.Features.Categories.Queries.GetAllCategories;
-// using ECommerce.Application.Features.Categories.Queries.GetAllCategories; // Cần thêm cái này cho dropdown
 using ECommerce.Application.Features.Categories.Queries.GetCategoriesWithPagination;
 using ECommerce.Application.Features.Categories.Queries.GetCategoryById;
+using ECommerce.Application.Features.Categories.Queries.GetCategoryBySlug;
 using ECommerce.Application.Features.Categories.Queries.GetRootCategories;
 using ECommerce.Application.Features.Categories.Queries.GetSubCategories;
 using ECommerce.Application.Features.Categories.Shared;
@@ -17,7 +17,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace ECommerce.Api.Controllers;
 
 [ApiController]
-[Route("api/categories")] // Route mặc định cho Public API
+[Route("api/categories")]
 public class CategoriesController : ApiControllerBase
 {
     // ==================================================================
@@ -40,25 +40,25 @@ public class CategoriesController : ApiControllerBase
     /// <summary>
     /// (Public) Lấy danh sách danh mục con của một danh mục cha.
     /// </summary>
-    [HttpGet("{parentId:int}/sub-categories")]
+    [HttpGet("{parentId:guid}/sub-categories")]
     [AllowAnonymous]
     [ProducesResponseType(typeof(ApiResponse<List<CategoryDto>>), StatusCodes.Status200OK)]
-    public async Task<IActionResult> GetSubCategories(int parentId)
+    public async Task<IActionResult> GetSubCategories(Guid parentId)
     {
         var categories = await Mediator.Send(new GetSubCategoriesQuery { ParentId = parentId });
         return Ok(ApiResponse<List<CategoryDto>>.Success(categories, "Lấy danh sách danh mục con thành công."));
     }
 
     /// <summary>
-    /// (Public) Lấy thông tin chi tiết một danh mục theo ID.
+    /// (Public) Lấy thông tin chi tiết một danh mục theo slug.
     /// </summary>
-    [HttpGet("{id:int}")]
+    [HttpGet("{slug}")]
     [AllowAnonymous]
     [ProducesResponseType(typeof(ApiResponse<CategoryDto>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status404NotFound)]
-    public async Task<IActionResult> GetCategoryById(int id)
+    public async Task<IActionResult> GetCategoryBySlug(string slug)
     {
-        var category = await Mediator.Send(new GetCategoryByIdQuery { Id = id });
+        var category = await Mediator.Send(new GetCategoryBySlugQuery { Slug = slug });
         return Ok(ApiResponse<CategoryDto>.Success(category));
     }
 
@@ -68,9 +68,22 @@ public class CategoriesController : ApiControllerBase
     // ==================================================================
 
     /// <summary>
+    /// (Admin) Lấy thông tin chi tiết một danh mục theo ID.
+    /// </summary>
+    [HttpGet("/api/admin/categories/{id:guid}")]
+    [Authorize(Policy = Permissions.Products.View)]
+    [ProducesResponseType(typeof(ApiResponse<CategoryDto>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> GetCategoryById(Guid id)
+    {
+        var category = await Mediator.Send(new GetCategoryByIdQuery { Id = id });
+        return Ok(ApiResponse<CategoryDto>.Success(category));
+    }
+    
+    /// <summary>
     /// (Admin) Lấy danh sách danh mục có phân trang, tìm kiếm và sắp xếp (Quản lý dạng bảng).
     /// </summary>
-    [HttpGet("/api/admin/categories/paging")] // Override route
+    [HttpGet("/api/admin/categories/paging")]
     [Authorize(Policy = Permissions.Products.View)]
     [ProducesResponseType(typeof(ApiResponse<PagedResult<CategoryDto>>), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetCategoriesPaging(
@@ -97,7 +110,7 @@ public class CategoriesController : ApiControllerBase
     /// (Admin) Lấy TẤT CẢ danh mục (Phẳng, không phân trang). 
     /// Dùng cho Dropdown chọn "Danh mục cha" trong trang Admin.
     /// </summary>
-    [HttpGet("/api/admin/categories/all")] // Override route
+    [HttpGet("/api/admin/categories/all")]
     [Authorize(Policy = Permissions.Products.View)]
     [ProducesResponseType(typeof(ApiResponse<List<CategoryDto>>), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetAllCategoriesForDropdown()
@@ -109,7 +122,7 @@ public class CategoriesController : ApiControllerBase
     /// <summary>
     /// (Admin) Tạo mới một danh mục.
     /// </summary>
-    [HttpPost("/api/admin/categories")] // Override route
+    [HttpPost("/api/admin/categories")]
     [Authorize(Policy = Permissions.Products.Create)]
     [ProducesResponseType(typeof(ApiResponse<CategoryDto>), StatusCodes.Status201Created)]
     [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status400BadRequest)]
@@ -119,18 +132,17 @@ public class CategoriesController : ApiControllerBase
         
         var response = ApiResponse<CategoryDto>.Success(categoryDto, "Tạo danh mục thành công.");
         
-        // Trả về 201 Created, trỏ về API Public GetById để xem kết quả
         return CreatedAtAction(nameof(GetCategoryById), new { id = categoryDto.Id }, response);
     }
 
     /// <summary>
     /// (Admin) Cập nhật thông tin một danh mục.
     /// </summary>
-    [HttpPut("/api/admin/categories/{id:int}")] // Override route
+    [HttpPut("/api/admin/categories/{id:guid}")]
     [Authorize(Policy = Permissions.Products.Edit)]
     [ProducesResponseType(typeof(ApiResponse<CategoryDto>), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status404NotFound)]
-    public async Task<IActionResult> UpdateCategory(int id, [FromBody] CreateUpdateCategoryRequest request)
+    public async Task<IActionResult> UpdateCategory(Guid id, [FromBody] CreateUpdateCategoryRequest request)
     {
         var command = new UpdateCategoryCommand
         {
@@ -151,11 +163,11 @@ public class CategoriesController : ApiControllerBase
     /// <summary>
     /// (Admin) Xóa (ẩn) một danh mục.
     /// </summary>
-    [HttpDelete("/api/admin/categories/{id:int}")] // Override route
+    [HttpDelete("/api/admin/categories/{id:guid}")]
     [Authorize(Policy = Permissions.Products.Delete)]
     [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status404NotFound)]
-    public async Task<IActionResult> DeleteCategory(int id)
+    public async Task<IActionResult> DeleteCategory(Guid id)
     {
         await Mediator.Send(new DeleteCategoryCommand { Id = id });
         

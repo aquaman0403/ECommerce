@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore;
 namespace ECommerce.Domain.Entities;
 
 [Index(nameof(Slug), IsUnique = true)]
-public class Brand : AuditableEntity<int>
+public class Brand : AuditableEntity<Guid>
 {
     [Required]
     [MaxLength(128)]

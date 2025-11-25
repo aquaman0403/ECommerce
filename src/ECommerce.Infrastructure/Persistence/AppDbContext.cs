@@ -31,6 +31,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
         base.OnModelCreating(builder);
         builder.Entity<SkuValue>(e => e.HasKey(sv => new { sv.SkuId, sv.AttributeValueId }));
         builder.Entity<WishlistItem>(e => e.HasKey(wi => new { wi.UserId, wi.ProductId }));
+        builder.Entity<WishlistItem>().HasQueryFilter(wi => !wi.IsDeleted);
 
         builder.ApplyConfigurationsFromAssembly(Assembly.GetExecutingAssembly());
         builder.Entity<AppUser>(e => e.ToTable("Users"));

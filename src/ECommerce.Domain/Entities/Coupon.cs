@@ -5,7 +5,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace ECommerce.Domain.Entities;
 
-public class Coupon : AuditableEntity<int>
+public class Coupon : AuditableEntity<Guid>
 {
     [Required]
     [MaxLength(32)]

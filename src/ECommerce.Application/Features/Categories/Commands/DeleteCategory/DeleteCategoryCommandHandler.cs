@@ -1,12 +1,11 @@
-﻿using AutoMapper;
-using ECommerce.Application.Common.Exceptions;
+﻿using ECommerce.Application.Common.Exceptions;
 using ECommerce.Domain.Entities;
 using ECommerce.Domain.Interfaces;
 using MediatR;
 
 namespace ECommerce.Application.Features.Categories.Commands.DeleteCategory;
 
-public class DeleteCategoryCommandHandler(IUnitOfWork unitOfWork, IMapper mapper)
+public class DeleteCategoryCommandHandler(IUnitOfWork unitOfWork)
     : IRequestHandler<DeleteCategoryCommand>
 {
     public async Task Handle(DeleteCategoryCommand request, CancellationToken cancellationToken)

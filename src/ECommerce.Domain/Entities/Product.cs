@@ -5,9 +5,9 @@ using Microsoft.EntityFrameworkCore;
 namespace ECommerce.Domain.Entities;
 
 [Index(nameof(Slug), IsUnique = true)]
-public class Product : AuditableEntity<int>
+public class Product : AuditableEntity<Guid>
 {
-    public int CategoryId { get; set; }
+    public Guid CategoryId { get; set; }
 
     [Required]
     [MaxLength(256)]
@@ -25,7 +25,7 @@ public class Product : AuditableEntity<int>
 
     [MaxLength(512)]
     public string? CoverImageUrl { get; set; }
-    public int? BrandId { get; set; }
+    public Guid? BrandId { get; set; }
     public bool IsPublished { get; set; } = false;
     public bool IsFeatured { get; set; } = false;
     public bool IsDeleted { get; set; } = false;

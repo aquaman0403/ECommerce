@@ -3,7 +3,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace ECommerce.Domain.Entities;
 
-public class Attribute : BaseEntity<int>
+public class Attribute : BaseEntity<Guid>
 {
     [Required]
     [MaxLength(128)]

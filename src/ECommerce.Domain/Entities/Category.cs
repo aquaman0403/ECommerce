@@ -5,9 +5,9 @@ using Microsoft.EntityFrameworkCore;
 namespace ECommerce.Domain.Entities;
 
 [Index(nameof(Slug), IsUnique = true)]
-public class Category : AuditableEntity<int>
+public class Category : AuditableEntity<Guid>
 {
-    public int? ParentId { get; set; }
+    public Guid? ParentId { get; set; }
 
     [Required]
     [MaxLength(128)]

@@ -5,7 +5,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace ECommerce.Domain.Entities;
 
-public class Order : AuditableEntity<int>
+public class Order : AuditableEntity<Guid>
 {
     public Guid UserId { get; set; }
 

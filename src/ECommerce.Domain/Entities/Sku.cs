@@ -4,9 +4,9 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace ECommerce.Domain.Entities;
 
-public class Sku : AuditableEntity<int>
+public class Sku : AuditableEntity<Guid>
 {
-    public int ProductId { get; set; }
+    public Guid ProductId { get; set; }
 
     [Required]
     [MaxLength(128)]

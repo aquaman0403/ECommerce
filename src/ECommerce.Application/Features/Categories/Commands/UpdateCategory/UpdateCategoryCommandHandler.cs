@@ -3,7 +3,9 @@ using ECommerce.Application.Common.DTOs;
 using ECommerce.Application.Common.Exceptions;
 using ECommerce.Domain.Common;
 using ECommerce.Domain.Interfaces;
+using ECommerce.Domain.Utils;
 using MediatR;
+using Microsoft.EntityFrameworkCore;
 
 namespace ECommerce.Application.Features.Categories.Commands.UpdateCategory;
 
@@ -23,7 +25,18 @@ public class UpdateCategoryCommandHandler(IUnitOfWork unitOfWork, IMapper mapper
             throw new BadRequestException($"Danh mục với tên '{request.Name}' đã tồn tại.", ErrorCodes.BadRequest); 
         }
         
+        var baseSlug = UrlSlugger.GenerateSlug(request.Name);
+        var finalSlug = baseSlug;
+        var cnt = 1;
+        while (await unitOfWork.Categories.GetQueryable()
+                   .AnyAsync(c => c.Slug == finalSlug, cancellationToken: cancellationToken))
+        {
+            finalSlug = $"{baseSlug}-{cnt}";
+            cnt++;
+        }
+        
         mapper.Map(request, category);
+        category.Slug = finalSlug;
         
         unitOfWork.Categories.Update(category);
         await unitOfWork.CompleteAsync(cancellationToken);

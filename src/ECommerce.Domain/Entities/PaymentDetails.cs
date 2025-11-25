@@ -5,9 +5,9 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace ECommerce.Domain.Entities;
 
-public class PaymentDetails : AuditableEntity<int>
+public class PaymentDetails : AuditableEntity<Guid>
 {
-    public int OrderId { get; set; }
+    public Guid OrderId { get; set; }
 
     [Column(TypeName = "decimal(18,2)")]
     public decimal Amount { get; set; }

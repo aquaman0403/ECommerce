@@ -16,7 +16,7 @@ public class CategoryRepository(AppDbContext context) : GenericRepository<Catego
             .ToListAsync();
     }
 
-    public async Task<IEnumerable<Category>> GetSubCategoriesAsync(int parentId)
+    public async Task<IEnumerable<Category>> GetSubCategoriesAsync(Guid parentId)
     {
         return await _dbSet
             .Where(c => c.ParentId == parentId && c.IsPublished == true)
@@ -26,7 +26,7 @@ public class CategoryRepository(AppDbContext context) : GenericRepository<Catego
             .ToListAsync();
     }
 
-    public async Task<Category?> GetCategoryWithSubCategoriesAsync(int id)
+    public async Task<Category?> GetCategoryWithSubCategoriesAsync(Guid id)
     {
         return await _dbSet
             .Include(c => c.SubCategories)
@@ -34,7 +34,15 @@ public class CategoryRepository(AppDbContext context) : GenericRepository<Catego
             .FirstOrDefaultAsync(c => c.Id == id);
     }
 
-    public async Task<bool> IsNameUniqueAsync(string name, int? excludeId = null)
+    public async Task<Category?> GetCategoryWithSubCategoriesAsync(string slug)
+    {
+        return await _dbSet
+            .Include(c => c.SubCategories)
+            .AsNoTracking()
+            .FirstOrDefaultAsync(c => c.Slug == slug);
+    }
+
+    public async Task<bool> IsNameUniqueAsync(string name, Guid? excludeId = null)
     {
         var query = _dbSet.AsNoTracking().Where(c => c.Name == name);
         if (excludeId.HasValue)
