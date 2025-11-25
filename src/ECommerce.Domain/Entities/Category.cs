@@ -1,8 +1,10 @@
 ﻿using ECommerce.Domain.Common;
 using System.ComponentModel.DataAnnotations;
+using Microsoft.EntityFrameworkCore;
 
 namespace ECommerce.Domain.Entities;
 
+[Index(nameof(Slug), IsUnique = true)]
 public class Category : AuditableEntity<int>
 {
     public int? ParentId { get; set; }
@@ -10,6 +12,11 @@ public class Category : AuditableEntity<int>
     [Required]
     [MaxLength(128)]
     public string Name { get; set; }
+
+    [Required]
+    [MaxLength(255)]
+    [Unicode(false)]
+    public string Slug { get; set; } = string.Empty;
     public string? Description { get; set; }
 
     [MaxLength(512)]
