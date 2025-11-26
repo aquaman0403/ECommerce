@@ -8,6 +8,8 @@ public class UnitOfWork : IUnitOfWork
     
     private ICategoryRepository? _categoryRepository;
     private IProductRepository? _productRepository;
+    private IAttributeRepository? _attributeRepository;
+    private IAttributeValueRepository? _attributeValueRepository;
     
     public UnitOfWork(AppDbContext context)
     {
@@ -25,7 +27,19 @@ public class UnitOfWork : IUnitOfWork
         get { return _productRepository ??= new ProductRepository(_context); }
         set => _productRepository = value;
     }
+
+    public IAttributeRepository Attributes
+    {
+        get { return _attributeRepository ??= new AttributeRepository(_context); }
+        set => _attributeRepository = value;
+    }
     
+    public IAttributeValueRepository AttributeValues
+    {
+        get { return _attributeValueRepository ??= new AttributeValueRepository(_context); }
+        set => _attributeValueRepository = value;
+    }
+
     public void Dispose()
     {
         _context.Dispose();
