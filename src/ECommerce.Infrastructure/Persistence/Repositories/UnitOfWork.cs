@@ -8,6 +8,7 @@ public class UnitOfWork : IUnitOfWork
     
     private ICategoryRepository? _categoryRepository;
     private IProductRepository? _productRepository;
+    private IBrandRepository? _brandRepository;
     private IAttributeRepository? _attributeRepository;
     private IAttributeValueRepository? _attributeValueRepository;
     
@@ -26,6 +27,12 @@ public class UnitOfWork : IUnitOfWork
     {
         get { return _productRepository ??= new ProductRepository(_context); }
         set => _productRepository = value;
+    }
+    
+    public IBrandRepository Brands 
+    {
+        get { return _brandRepository ??= new BrandRepository(_context); }
+        set => _brandRepository = value;
     }
 
     public IAttributeRepository Attributes

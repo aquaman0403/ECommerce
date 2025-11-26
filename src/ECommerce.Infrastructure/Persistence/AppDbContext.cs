@@ -43,7 +43,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
         builder.Entity<IdentityUserToken<Guid>>(e => e.ToTable("UserTokens"));
         
         builder.Entity<Category>().HasQueryFilter(c => !c.IsDeleted);
-        builder.Entity<Product>().HasQueryFilter(c => !c.IsDeleted);
+        builder.Entity<Product>().HasQueryFilter(p => !p.IsDeleted);
+        builder.Entity<Brand>().HasQueryFilter(b => !b.IsDeleted);
     }
 
     public override Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)

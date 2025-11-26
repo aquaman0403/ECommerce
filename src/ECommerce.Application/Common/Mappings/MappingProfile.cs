@@ -2,6 +2,8 @@
 using ECommerce.Application.Common.DTOs;
 using ECommerce.Application.Features.Attributes.Commands.CreateAttribute;
 using ECommerce.Application.Features.AttributeValues.Commands.CreateAttributeValue;
+using ECommerce.Application.Features.Brands.Commands.CreateBrand;
+using ECommerce.Application.Features.Brands.Commands.UpdateBrand;
 using ECommerce.Application.Features.Categories.Commands.CreateCategory;
 using ECommerce.Application.Features.Categories.Commands.UpdateCategory;
 using ECommerce.Application.Features.Products.Commands.CreateProduct;
@@ -16,6 +18,10 @@ public class MappingProfile : Profile
         CreateMap<AppUser, UserDto>();
         CreateMap<AppRole, RoleDto>();
 
+        CreateMap<Brand, BrandDto>();
+        CreateMap<CreateBrandCommand, Brand>();
+        CreateMap<UpdateBrandCommand, Brand>();
+        
         CreateMap<Category, CategoryDto>();
         CreateMap<CreateCategoryCommand, Category>();
         CreateMap<UpdateCategoryCommand, Category>();
