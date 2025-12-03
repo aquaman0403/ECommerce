@@ -54,6 +54,15 @@ public class ProductRepository(AppDbContext context) : GenericRepository<Product
             .ToListAsync();
     }
 
+    public async Task<Sku?> GetSkuWithDetailsAsync(Guid skuId)
+    {
+        return await _context.Set<Sku>()
+            .Include(s => s.SkuValues)
+            .ThenInclude(sv => sv.AttributeValue)
+            .ThenInclude(av => av.Attribute)
+            .FirstOrDefaultAsync(s => s.Id == skuId && !s.IsDeleted);
+    }
+
     private IQueryable<Product> GetProductDetailQuery()
     {
         return _dbSet
@@ -63,6 +72,7 @@ public class ProductRepository(AppDbContext context) : GenericRepository<Product
             .ThenInclude(s => s.SkuValues)
             .ThenInclude(sv => sv.AttributeValue)
             .ThenInclude(av => av.Attribute)
+            .AsSplitQuery()
             .AsNoTracking();
     }
 }

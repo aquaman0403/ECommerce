@@ -18,6 +18,7 @@ public class Sku : AuditableEntity<Guid>
     [Column(TypeName = "decimal(18,2)")]
     public decimal? SalePrice { get; set; }
     public int Quantity { get; set; }
+    public bool IsDeleted { get; set; }
 
     [MaxLength(512)]
     public string? ImageUrl { get; set; }

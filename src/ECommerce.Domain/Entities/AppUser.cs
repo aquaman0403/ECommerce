@@ -26,7 +26,6 @@ public class AppUser : IdentityUser<Guid>
     public DateOnly? DateOfBirth { get; set; }
     public Gender? Gender { get; set; }
     public DateTime CreatedAt { get; set; }
-    public DateTime? DeletedAt { get; set; }
     public DateTime? LastLoginDate { get; set; }
 
     public virtual ICollection<Address> Addresses { get; set; } = new List<Address>();

@@ -10,4 +10,5 @@ public interface IProductRepository : IGenericRepository<Product>
     Task<Product?> GetProductBySlugAsync(string slug);
     Task<Product?> GetProductWithDetailsAsync(Guid id);
     Task<IEnumerable<Product>> GetProductsByIdsAsync(IEnumerable<Guid> ids);
+    Task<Sku?> GetSkuWithDetailsAsync(Guid skuId);
 }

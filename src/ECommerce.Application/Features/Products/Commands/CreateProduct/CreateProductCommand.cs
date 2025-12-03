@@ -1,6 +1,7 @@
 ﻿using ECommerce.Application.Common.DTOs;
 using MediatR;
 using System.ComponentModel.DataAnnotations;
+using ECommerce.Application.Features.Products.Shared;
 
 namespace ECommerce.Application.Features.Products.Commands.CreateProduct;
 
@@ -16,18 +17,7 @@ public class CreateProductSkuRequest
     public List<Guid> AttributeValueIds { get; set; } = [];
 }
 
-public class CreateProductCommand : IRequest<ProductDto>
+public class CreateProductCommand : CreateUpdateProductRequest, IRequest<ProductDto>
 {
-    [Required] public string Name { get; set; } = string.Empty;
-    public string? ShortDescription { get; set; }
-    public string? LongDescription { get; set; }
-    public string? Summary { get; set; }
-    public string? CoverImageUrl { get; set; }
-    public bool IsPublished { get; set; } = true;
-    public bool IsFeatured { get; set; } = false;
-    
-    [Required] public Guid CategoryId { get; set; }
-    public Guid? BrandId { get; set; }
-
     public List<CreateProductSkuRequest> Skus { get; set; } = [];
 }

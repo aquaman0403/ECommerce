@@ -23,7 +23,6 @@ public class DeleteUserCommandHandler(UserManager<AppUser> userManager)
         }
 
         user.IsActive = false;
-        user.DeletedAt = DateTime.UtcNow;
 
         var result = await userManager.UpdateAsync(user);
         if (!result.Succeeded)

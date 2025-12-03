@@ -26,25 +26,22 @@ public class MappingProfile : Profile
         CreateMap<CreateCategoryCommand, Category>();
         CreateMap<UpdateCategoryCommand, Category>();
 
-        CreateMap<Domain.Entities.Attribute, AttributeDto>()
-            .ForMember(dest => dest.Values, opt => opt.MapFrom(src => src.AttributeValues));
+        CreateMap<Domain.Entities.Attribute, AttributeDto>().ForMember(dest => dest.Values, opt => opt.MapFrom(src => src.AttributeValues));
         CreateMap<CreateAttributeCommand, Domain.Entities.Attribute>();
         CreateMap<AttributeValue, AttributeValueDto>();
         CreateMap<CreateAttributeValueCommand, AttributeValue>();
 
         CreateMap<CreateProductCommand, Product>()
-            .ForMember(dest => dest.Id, opt => opt.Ignore())
-            .ForMember(dest => dest.Skus, opt => opt.Ignore());
+            .ForMember(dest => dest.Id, opt => opt.Ignore());
         CreateMap<CreateProductSkuRequest, Sku>()
-            .ForMember(dest => dest.SkuValues,
-                opt => opt.MapFrom(src => src.AttributeValueIds.Select(id => new SkuValue { AttributeValueId = id })));
+            .ForMember(dest => dest.SkuValues, opt => opt.MapFrom(src => src.AttributeValueIds.Select(id => new SkuValue { AttributeValueId = id })));
         CreateMap<Product, ProductDto>()
             .ForMember(dest => dest.CategoryName, opt => opt.MapFrom(src => src.Category.Name))
             .ForMember(dest => dest.Skus, opt => opt.MapFrom(src => src.Skus));
 
         CreateMap<Sku, SkuDto>()
-            .ForMember(dest => dest.Attributes, opt => opt.MapFrom(src =>
-                src.SkuValues.OrderBy(sv => sv.AttributeValue.Attribute.DisplayOrder)));
+            .ForMember(dest => dest.Attributes, opt => opt.MapFrom(src => src.SkuValues.OrderBy(sv => sv.AttributeValue.Attribute.DisplayOrder)));
+        
         CreateMap<SkuValue, SkuAttributeDto>()
             .ForMember(dest => dest.AttributeId, opt => opt.MapFrom(src => src.AttributeValue.Attribute.Id))
             .ForMember(dest => dest.AttributeName, opt => opt.MapFrom(src => src.AttributeValue.Attribute.Label))
