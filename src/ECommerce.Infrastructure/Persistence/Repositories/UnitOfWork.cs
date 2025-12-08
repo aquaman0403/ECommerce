@@ -11,6 +11,8 @@ public class UnitOfWork : IUnitOfWork
     private IBrandRepository? _brandRepository;
     private IAttributeRepository? _attributeRepository;
     private IAttributeValueRepository? _attributeValueRepository;
+    private ICartRepository? _cartRepository;
+    private ISkuRepository? _skuRepository;
     
     public UnitOfWork(AppDbContext context)
     {
@@ -45,6 +47,18 @@ public class UnitOfWork : IUnitOfWork
     {
         get { return _attributeValueRepository ??= new AttributeValueRepository(_context); }
         set => _attributeValueRepository = value;
+    }
+
+    public ICartRepository Carts
+    {
+        get { return _cartRepository ??= new CartRepository(_context); }
+        set => _cartRepository = value;
+    }
+    
+    public ISkuRepository Skus
+    {
+        get { return _skuRepository ??= new SkuRepository(_context); }
+        set => _skuRepository = value;
     }
 
     public void Dispose()

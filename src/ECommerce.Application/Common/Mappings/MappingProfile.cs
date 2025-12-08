@@ -1,5 +1,6 @@
 ﻿using AutoMapper;
 using ECommerce.Application.Common.DTOs;
+using ECommerce.Application.Common.Extensions;
 using ECommerce.Application.Features.Attributes.Commands.CreateAttribute;
 using ECommerce.Application.Features.AttributeValues.Commands.CreateAttributeValue;
 using ECommerce.Application.Features.Brands.Commands.CreateBrand;
@@ -15,33 +16,55 @@ public class MappingProfile : Profile
 {
     public MappingProfile()
     {
+        // 1. IDENTITY (User & Role)
         CreateMap<AppUser, UserDto>();
         CreateMap<AppRole, RoleDto>();
-
+        
+        // 2. CATALOG BASICS (Brand & Category)
+        #region Brand Mappings
         CreateMap<Brand, BrandDto>();
         CreateMap<CreateBrandCommand, Brand>();
         CreateMap<UpdateBrandCommand, Brand>();
-        
+        #endregion
+
+        #region Category Mappings
         CreateMap<Category, CategoryDto>();
         CreateMap<CreateCategoryCommand, Category>();
         CreateMap<UpdateCategoryCommand, Category>();
-
-        CreateMap<Domain.Entities.Attribute, AttributeDto>().ForMember(dest => dest.Values, opt => opt.MapFrom(src => src.AttributeValues));
+        #endregion
+        
+        // 3. ATTRIBUTES (Dynamic Properties)
+        // Map Attribute và danh sách giá trị con (Values)
+        CreateMap<Domain.Entities.Attribute, AttributeDto>()
+            .ForMember(dest => dest.Values, opt => opt.MapFrom(src => src.AttributeValues));
         CreateMap<CreateAttributeCommand, Domain.Entities.Attribute>();
+
+        // Map từng giá trị thuộc tính đơn lẻ
         CreateMap<AttributeValue, AttributeValueDto>();
         CreateMap<CreateAttributeValueCommand, AttributeValue>();
-
+        
+        // 4. PRODUCT & SKU (Complex Logic)
+        // --- Write Side (Tạo mới) ---
         CreateMap<CreateProductCommand, Product>()
             .ForMember(dest => dest.Id, opt => opt.Ignore());
+
+        // Logic tạo SKU: Chuyển danh sách ID (AttributeValueIds) thành object SkuValue
         CreateMap<CreateProductSkuRequest, Sku>()
-            .ForMember(dest => dest.SkuValues, opt => opt.MapFrom(src => src.AttributeValueIds.Select(id => new SkuValue { AttributeValueId = id })));
+            .ForMember(dest => dest.SkuValues,
+                opt => opt.MapFrom(src => src.AttributeValueIds.Select(id => new SkuValue { AttributeValueId = id })));
+
+        // --- Read Side (Hiển thị) ---
+        // Product DTO: Flatten tên Category
         CreateMap<Product, ProductDto>()
             .ForMember(dest => dest.CategoryName, opt => opt.MapFrom(src => src.Category.Name))
             .ForMember(dest => dest.Skus, opt => opt.MapFrom(src => src.Skus));
 
+        // Sku DTO: Sắp xếp các thuộc tính theo DisplayOrder
         CreateMap<Sku, SkuDto>()
-            .ForMember(dest => dest.Attributes, opt => opt.MapFrom(src => src.SkuValues.OrderBy(sv => sv.AttributeValue.Attribute.DisplayOrder)));
-        
+            .ForMember(dest => dest.Attributes,
+                opt => opt.MapFrom(src => src.SkuValues.OrderBy(sv => sv.AttributeValue.Attribute.DisplayOrder)));
+
+        // Flattening SkuValue: Làm phẳng dữ liệu từ bảng trung gian để hiển thị gọn gàng
         CreateMap<SkuValue, SkuAttributeDto>()
             .ForMember(dest => dest.AttributeId, opt => opt.MapFrom(src => src.AttributeValue.Attribute.Id))
             .ForMember(dest => dest.AttributeName, opt => opt.MapFrom(src => src.AttributeValue.Attribute.Label))
@@ -49,5 +72,18 @@ public class MappingProfile : Profile
             .ForMember(dest => dest.ValueId, opt => opt.MapFrom(src => src.AttributeValueId))
             .ForMember(dest => dest.Value, opt => opt.MapFrom(src => src.AttributeValue.Value))
             .ForMember(dest => dest.ColorCode, opt => opt.MapFrom(src => src.AttributeValue.ColorCode));
+        
+        // 5. SHOPPING CART (Sales)
+        CreateMap<CartItem, CartItemDto>()
+            .ForMember(dest => dest.ProductName, opt => opt.MapFrom(src => src.Sku.Product.Name))
+            .ForMember(dest => dest.SkuCode, opt => opt.MapFrom(src => src.Sku.SkuCode))
+            // Ưu tiên ảnh trong SKU, nếu không có thì lấy ảnh bìa Product
+            .ForMember(dest => dest.ProductImage,
+                opt => opt.MapFrom(src => src.Sku.ImageUrl ?? src.Sku.Product.CoverImageUrl))
+            .ForMember(dest => dest.Price, opt => opt.MapFrom(src => src.Sku.Price))
+            .ForMember(dest => dest.SalePrice, opt => opt.MapFrom(src => src.Sku.SalePrice))
+            .ForMember(dest => dest.AttributesDescription, opt => opt.MapFrom(src => src.GetAttributesDescription()));
+
+        CreateMap<Cart, CartDto>();
     }
 }

@@ -7,5 +7,7 @@ public interface IUnitOfWork : IDisposable
     IBrandRepository Brands { get; set; }
     IAttributeRepository Attributes { get; set; }
     IAttributeValueRepository AttributeValues { get; set; }
+    ICartRepository Carts { get; set; }
+    ISkuRepository Skus { get; set; }
     Task<int> CompleteAsync(CancellationToken cancellationToken = default);
 }

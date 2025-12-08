@@ -43,6 +43,10 @@ builder.Services.AddTransient<IEmailService, EmailService>();
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 builder.Services.AddScoped<ICategoryRepository, CategoryRepository>();
 builder.Services.AddScoped<IProductRepository, ProductRepository>();
+builder.Services.AddScoped<IAttributeRepository, AttributeRepository>();
+builder.Services.AddScoped<IAttributeValueRepository, AttributeValueRepository>();
+builder.Services.AddScoped<ISkuRepository, SkuRepository>();
+builder.Services.AddScoped<ICartRepository, CartRepository>();
 
 builder.Services.AddAutoMapper(typeof(MappingProfile));
 
