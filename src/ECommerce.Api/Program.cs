@@ -3,6 +3,7 @@ using System.Text.Json;
 using ECommerce.Api;
 using ECommerce.Api.Authorization;
 using ECommerce.Application.Common.Interfaces;
+using ECommerce.Application.Common.Interfaces.Otp;
 using ECommerce.Application.Common.Settings;
 using ECommerce.Domain.Entities;
 using ECommerce.Infrastructure.Persistence;
@@ -22,6 +23,7 @@ using ECommerce.Application.Features.Auth.Commands.Login;
 using ECommerce.Domain.Common;
 using ECommerce.Domain.Interfaces;
 using ECommerce.Infrastructure.Persistence.Repositories;
+using ECommerce.Infrastructure.Services.Otp;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -35,9 +37,22 @@ builder.Services.AddScoped<IApplicationDbContext>(provider => provider.GetRequir
 
 builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(LoginCommandHandler).Assembly));
 
-// Mail Config
+// Mail Config (used by EmailOtpSender)
 builder.Services.Configure<MailSettings>(builder.Configuration.GetSection("MailSettings"));
-builder.Services.AddTransient<IEmailService, EmailService>();
+
+// OTP Services
+builder.Services.Configure<OtpSettings>(builder.Configuration.GetSection("OtpSettings"));
+builder.Services.AddScoped<IOtpGenerator, NumericOtpGenerator>();
+builder.Services.AddScoped<IOtpHasher, HmacSha256OtpHasher>();
+builder.Services.AddScoped<IOtpSender, EmailOtpSender>();
+builder.Services.AddScoped<IOtpService, OtpService>();
+
+// Redis for OTP Storage (tự động hết hạn với TTL, không cần cleanup)
+builder.Services.Configure<RedisSettings>(builder.Configuration.GetSection("RedisSettings"));
+var redisConnectionString = builder.Configuration["RedisSettings:ConnectionString"] ?? "localhost:6379";
+builder.Services.AddSingleton<StackExchange.Redis.IConnectionMultiplexer>(
+    StackExchange.Redis.ConnectionMultiplexer.Connect(redisConnectionString));
+builder.Services.AddScoped<IOtpStorage, RedisOtpStorage>();
 
 // Repository Patern and Unit of Work
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();

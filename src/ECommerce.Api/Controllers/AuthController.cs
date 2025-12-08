@@ -3,6 +3,7 @@ using ECommerce.Application.Common.Models;
 using ECommerce.Application.Features.Auth.Commands.ChangePassword;
 using ECommerce.Application.Features.Auth.Commands.Login;
 using ECommerce.Application.Features.Auth.Commands.Register;
+using ECommerce.Application.Features.Auth.Commands.ResendOtp;
 using ECommerce.Application.Features.Auth.Commands.VerifyOtp;
 using ECommerce.Application.Features.Auth.Queries.GetMyProfile;
 using Microsoft.AspNetCore.Authorization;
@@ -52,6 +53,19 @@ public class AuthController : ApiControllerBase
         var userDto = await Mediator.Send(command);
         var response = ApiResponse<UserDto>.Success(userDto, "Xác thực tài khoản thành công.");
         return Ok(response);
+    }
+
+    [HttpPost("resend-otp")]
+    [ProducesResponseType(typeof(ApiResponse<OtpResult>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> ResendOtp(ResendOtpCommand command)
+    {
+        var result = await Mediator.Send(command);
+        if (result.Success)
+        {
+            return Ok(ApiResponse<OtpResult>.Success(result, result.Message));
+        }
+        return BadRequest(ApiResponse<OtpResult>.Fail(result.Message, "BadRequest"));
     }
 
     [HttpGet("me")]
