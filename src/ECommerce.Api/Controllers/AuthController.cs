@@ -1,20 +1,26 @@
 using ECommerce.Application.Common.DTOs;
 using ECommerce.Application.Common.Models;
+using ECommerce.Application.Common.Settings;
 using ECommerce.Application.Features.Auth.Commands.ChangePassword;
 using ECommerce.Application.Features.Auth.Commands.Login;
+using ECommerce.Application.Features.Auth.Commands.Logout;
+using ECommerce.Application.Features.Auth.Commands.RefreshToken;
 using ECommerce.Application.Features.Auth.Commands.Register;
 using ECommerce.Application.Features.Auth.Commands.ResendOtp;
 using ECommerce.Application.Features.Auth.Commands.VerifyOtp;
 using ECommerce.Application.Features.Auth.Queries.GetMyProfile;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Options;
 
 namespace ECommerce.Api.Controllers;
 
 [ApiController]
 [Route("api/v1/auth")]
-public class AuthController : ApiControllerBase
+public class AuthController(IOptions<JwtTokenSettings> jwtTokenSettings) : ApiControllerBase 
 {
+    private readonly JwtTokenSettings _jwtTokenSettings = jwtTokenSettings.Value;
+
     [HttpPost("register")]
     [ProducesResponseType(typeof(ApiResponse<UserDto>), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -32,16 +38,46 @@ public class AuthController : ApiControllerBase
     public async Task<IActionResult> Login(LoginCommand command)
     {
         var result = await Mediator.Send(command);
-        var cookieOptions = new CookieOptions
-        {
-            HttpOnly = true,
-            Expires = DateTime.UtcNow.AddDays(7),
-            Secure = true,
-            SameSite = SameSiteMode.Strict
-        };
-        Response.Cookies.Append("RefreshToken", result.RefreshToken, cookieOptions);
+        SetRefreshTokenCookie(result.RefreshToken);
         var response = ApiResponse<object>.Success(result, "Đăng nhập thành công.");
         return Ok(response);
+    }
+
+    [HttpPost("refresh")]
+    [ProducesResponseType(typeof(ApiResponse<RefreshTokenResponse>), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    public async Task<IActionResult> Refresh([FromBody] RefreshTokenRequest? body = null)
+    {
+        // Lấy RefreshToken từ body hoặc cookie
+        var refreshToken = body?.RefreshToken ?? Request.Cookies["RefreshToken"];
+        
+        if (string.IsNullOrEmpty(refreshToken))
+        {
+            return Unauthorized(ApiResponse.Fail("Refresh Token không được cung cấp.", "Unauthorized"));
+        }
+
+        var result = await Mediator.Send(new RefreshTokenCommand(refreshToken));
+        
+        // Cập nhật cookie với RefreshToken mới
+        SetRefreshTokenCookie(result.RefreshToken);
+        
+        var response = ApiResponse<RefreshTokenResponse>.Success(result, "Làm mới token thành công.");
+        return Ok(response);
+    }
+
+
+    [HttpPost("logout")]
+    [Authorize]
+    [ProducesResponseType(typeof(ApiResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    public async Task<IActionResult> Logout()
+    {
+        await Mediator.Send(new LogoutCommand());
+        
+        // Xóa cookie RefreshToken
+        Response.Cookies.Delete("RefreshToken");
+        
+        return Ok(ApiResponse.Success("Đăng xuất thành công."));
     }
     
     [HttpPost("verify-otp")]
@@ -82,5 +118,17 @@ public class AuthController : ApiControllerBase
     {
         await Mediator.Send(command);
         return Ok(ApiResponse.Success("Đổi mật khẩu thành công"));
+    }
+
+    private void SetRefreshTokenCookie(string refreshToken)
+    {
+        var cookieOptions = new CookieOptions
+        {
+            HttpOnly = true,
+            Expires = DateTime.UtcNow.AddDays(_jwtTokenSettings.RefreshTokenExpiryDays),
+            Secure = true,
+            SameSite = SameSiteMode.Strict
+        };
+        Response.Cookies.Append("RefreshToken", refreshToken, cookieOptions);
     }
 }

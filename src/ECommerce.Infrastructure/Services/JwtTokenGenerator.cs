@@ -18,11 +18,17 @@ public class JwtTokenGenerator(IOptions<JwtTokenSettings> jwtTokenStrings) : IJw
         var secretKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_jwtTokenSettings.Key));
         var signingCredentials = new SigningCredentials(secretKey, SecurityAlgorithms.HmacSha256);
 
+        // Thêm claim iat (Issued At)
+        var allClaims = claims.ToList();
+        allClaims.Add(new Claim(JwtRegisteredClaimNames.Iat, 
+            DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString(), 
+            ClaimValueTypes.Integer64));
+
         var tokenOptions = new JwtSecurityToken(
             issuer: _jwtTokenSettings.Issuer,
             audience: _jwtTokenSettings.Audience,
-            claims: claims,
-            expires: DateTime.Now.AddMinutes(_jwtTokenSettings.ExpireMinutes),
+            claims: allClaims,
+            expires: DateTime.UtcNow.AddMinutes(_jwtTokenSettings.ExpireMinutes),
             signingCredentials: signingCredentials
         );
         
@@ -55,5 +61,17 @@ public class JwtTokenGenerator(IOptions<JwtTokenSettings> jwtTokenStrings) : IJw
             throw new SecurityTokenException("Invalid Token");
 
         return principal;
+    }
+
+    public string HashToken(string token)
+    {
+        var bytes = SHA256.HashData(Encoding.UTF8.GetBytes(token));
+        return Convert.ToBase64String(bytes);
+    }
+
+    public bool VerifyHashedToken(string token, string hashedToken)
+    {
+        var hashOfInput = HashToken(token);
+        return hashOfInput == hashedToken;
     }
 }
