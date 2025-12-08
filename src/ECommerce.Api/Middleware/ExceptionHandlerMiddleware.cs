@@ -16,12 +16,11 @@ public class ExceptionHandlerMiddleware(ILogger<ExceptionHandlerMiddleware> logg
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "Lỗi không xác định: {Message}", ex.Message);
             await HandleExceptionAsync(context, ex);
         }
     }
 
-    private static Task HandleExceptionAsync(HttpContext context, Exception exception)
+    private async Task HandleExceptionAsync(HttpContext context, Exception exception)
     {
         context.Response.ContentType = "application/json";
         var statusCode = HttpStatusCode.InternalServerError;
@@ -32,6 +31,7 @@ public class ExceptionHandlerMiddleware(ILogger<ExceptionHandlerMiddleware> logg
         switch (exception)
         {
             case ValidationException validationException:
+                logger.LogWarning("Validation failed: {Message}", validationException.Message);
                 statusCode = HttpStatusCode.BadRequest;
                 message = "Dữ liệu không hợp lệ.";
                 errorCode = validationException.ErrorCode;
@@ -39,6 +39,8 @@ public class ExceptionHandlerMiddleware(ILogger<ExceptionHandlerMiddleware> logg
                 break;
 
             case ApiExceptionBase apiException:
+                logger.LogWarning("{ExceptionType}: {Message}", 
+                    apiException.GetType().Name, apiException.Message);
                 errorCode = apiException.ErrorCode;
                 message = apiException.Message;
 
@@ -61,12 +63,14 @@ public class ExceptionHandlerMiddleware(ILogger<ExceptionHandlerMiddleware> logg
                 break;
 
             default:
+                // Chỉ log Error với full stack trace cho unknown exceptions
+                logger.LogError(exception, "Lỗi không xác định: {Message}", exception.Message);
                 message = "Đã xảy ra lỗi không mong muốn.";
                 break;
         }
 
         context.Response.StatusCode = (int)statusCode;
         var response = ApiResponse.Fail(message, errorCode, errors);
-        return context.Response.WriteAsync(JsonSerializer.Serialize(response));
+        await context.Response.WriteAsync(JsonSerializer.Serialize(response));
     }
 }
