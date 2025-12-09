@@ -8,10 +8,7 @@ using Microsoft.AspNetCore.Identity;
 
 namespace ECommerce.Application.Features.Auth.Queries.GetMyProfile;
 
-public class GetMyProfileQueryHandler(
-    ICurrentUserService currentUserService,
-    UserManager<AppUser> userManager,
-    IMapper mapper)
+public class GetMyProfileQueryHandler(ICurrentUserService currentUserService, UserManager<AppUser> userManager, IMapper mapper)
     : IRequestHandler<GetMyProfileQuery, UserDto>
 {
     public async Task<UserDto> Handle(GetMyProfileQuery request, CancellationToken cancellationToken)

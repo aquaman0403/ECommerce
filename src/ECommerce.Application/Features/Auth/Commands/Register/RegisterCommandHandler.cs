@@ -14,28 +14,12 @@ namespace ECommerce.Application.Features.Auth.Commands.Register;
 /// <summary>
 /// Handler xử lý đăng ký tài khoản mới với OTP Service
 /// </summary>
-public class RegisterCommandHandler : IRequestHandler<RegisterCommand, UserDto>
+public class RegisterCommandHandler(UserManager<AppUser> userManager, IMapper mapper, IOtpService otpService, ILogger<RegisterCommandHandler> logger)
+    : IRequestHandler<RegisterCommand, UserDto>
 {
-    private readonly UserManager<AppUser> _userManager;
-    private readonly IMapper _mapper;
-    private readonly IOtpService _otpService;
-    private readonly ILogger<RegisterCommandHandler> _logger;
-
-    public RegisterCommandHandler(
-        UserManager<AppUser> userManager,
-        IMapper mapper,
-        IOtpService otpService,
-        ILogger<RegisterCommandHandler> logger)
-    {
-        _userManager = userManager;
-        _mapper = mapper;
-        _otpService = otpService;
-        _logger = logger;
-    }
-
     public async Task<UserDto> Handle(RegisterCommand request, CancellationToken cancellationToken)
     {
-        var existingUser = await _userManager.FindByEmailAsync(request.Email);
+        var existingUser = await userManager.FindByEmailAsync(request.Email);
         if (existingUser != null)
         {
             throw new BadRequestException("Email đã được sử dụng.", ErrorCodes.BadRequest);
@@ -43,7 +27,7 @@ public class RegisterCommandHandler : IRequestHandler<RegisterCommand, UserDto>
 
         if (!string.IsNullOrEmpty(request.UserName) && request.UserName != request.Email)
         {
-            var existingUserByUsername = await _userManager.FindByNameAsync(request.UserName);
+            var existingUserByUsername = await userManager.FindByNameAsync(request.UserName);
             if (existingUserByUsername != null)
             {
                 throw new BadRequestException("Tên đăng nhập đã được sử dụng.", ErrorCodes.BadRequest);
@@ -60,39 +44,36 @@ public class RegisterCommandHandler : IRequestHandler<RegisterCommand, UserDto>
             DateOfBirth = request.DateOfBirth,
             Gender = request.Gender,
             IsActive = false,
-            CreatedAt = DateTime.UtcNow,
-            // Không còn lưu OTP trong AppUser nữa
-            OtpCode = null,
-            OtpExpiryTime = null
+            CreatedAt = DateTime.UtcNow
         };
 
-        var result = await _userManager.CreateAsync(user, request.Password);
+        var result = await userManager.CreateAsync(user, request.Password);
         if (!result.Succeeded)
         {
             throw new ValidationException(result.Errors.Select(e => e.Description));
         }
 
-        await _userManager.AddToRoleAsync(user, Roles.Customer);
+        await userManager.AddToRoleAsync(user, Roles.Customer);
 
         // Sử dụng OTP Service mới để tạo và gửi OTP
         try
         {
-            var otpResult = await _otpService.CreateAndSendAsync(
-                user.Email!,
+            var otpResult = await otpService.CreateAndSendAsync(
+                user.Email,
                 OtpType.Register,
                 user.Id);
             
             if (!otpResult.Success)
             {
-                _logger.LogWarning("Failed to send OTP for {Email}: {Message}", user.Email, otpResult.Message);
+                logger.LogWarning("Failed to send OTP for {Email}: {Message}", user.Email, otpResult.Message);
             }
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Failed to send OTP email to {Email}. User registration still succeeded.", user.Email);
+            logger.LogError(ex, "Failed to send OTP email to {Email}. User registration still succeeded.", user.Email);
         }
 
-        var userDto = _mapper.Map<UserDto>(user);
+        var userDto = mapper.Map<UserDto>(user);
         userDto.Roles = [Roles.Customer];
         return userDto;
     }

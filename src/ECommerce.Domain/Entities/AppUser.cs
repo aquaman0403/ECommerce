@@ -17,8 +17,6 @@ public class AppUser : IdentityUser<Guid>
     public string? RefreshToken { get; set; }
     public DateTime? RefreshTokenExpiryTime { get; set; }
     public bool IsActive { get; set; }
-    public string? OtpCode { get; set; }
-    public DateTime? OtpExpiryTime { get; set; }
 
     [MaxLength(255)]
     public string? Avatar { get; set; }
