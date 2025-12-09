@@ -75,11 +75,11 @@ public class MappingProfile : Profile
         
         // 5. SHOPPING CART (Sales)
         CreateMap<CartItem, CartItemDto>()
-            .ForMember(dest => dest.ProductName, opt => opt.MapFrom(src => src.Sku.Product.Name))
+            .ForMember(dest => dest.ProductName, opt => opt.MapFrom(src => src.Sku.Product != null ? src.Sku.Product.Name : null))
             .ForMember(dest => dest.SkuCode, opt => opt.MapFrom(src => src.Sku.SkuCode))
             // Ưu tiên ảnh trong SKU, nếu không có thì lấy ảnh bìa Product
             .ForMember(dest => dest.ProductImage,
-                opt => opt.MapFrom(src => src.Sku.ImageUrl ?? src.Sku.Product.CoverImageUrl))
+                opt => opt.MapFrom(src => src.Sku.ImageUrl ?? (src.Sku.Product != null ? src.Sku.Product.CoverImageUrl : null)))
             .ForMember(dest => dest.Price, opt => opt.MapFrom(src => src.Sku.Price))
             .ForMember(dest => dest.SalePrice, opt => opt.MapFrom(src => src.Sku.SalePrice))
             .ForMember(dest => dest.AttributesDescription, opt => opt.MapFrom(src => src.GetAttributesDescription()));

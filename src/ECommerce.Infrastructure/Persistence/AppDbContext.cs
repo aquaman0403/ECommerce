@@ -1,4 +1,3 @@
-using System.Reflection;
 using ECommerce.Application.Common.Interfaces;
 using ECommerce.Domain.Entities;
 using Microsoft.AspNetCore.Identity;
@@ -33,7 +32,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
         builder.Entity<WishlistItem>(e => e.HasKey(wi => new { wi.UserId, wi.ProductId }));
         builder.Entity<WishlistItem>().HasQueryFilter(wi => !wi.IsDeleted);
 
-        builder.ApplyConfigurationsFromAssembly(Assembly.GetExecutingAssembly());
+        // builder.ApplyConfigurationsFromAssembly(Assembly.GetExecutingAssembly());
         builder.Entity<AppUser>(e => e.ToTable("Users"));
         builder.Entity<AppRole>(e => e.ToTable("Roles"));
         builder.Entity<IdentityUserRole<Guid>>(e => e.ToTable("UserRoles"));
@@ -45,6 +44,14 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
         builder.Entity<Category>().HasQueryFilter(c => !c.IsDeleted);
         builder.Entity<Product>().HasQueryFilter(p => !p.IsDeleted);
         builder.Entity<Brand>().HasQueryFilter(b => !b.IsDeleted);
+        
+        // Matching query filter: Sku filtered when its Product is deleted
+        builder.Entity<Sku>().HasQueryFilter(s => !s.Product.IsDeleted);
+        
+        // Matching query filters for Sku's child entities
+        builder.Entity<CartItem>().HasQueryFilter(ci => !ci.Sku.Product.IsDeleted);
+        builder.Entity<OrderItem>().HasQueryFilter(oi => !oi.Sku.Product.IsDeleted);
+        builder.Entity<SkuValue>().HasQueryFilter(sv => !sv.Sku.Product.IsDeleted);
     }
 
     public override Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
