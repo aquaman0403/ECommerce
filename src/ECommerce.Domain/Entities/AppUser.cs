@@ -30,6 +30,7 @@ public class AppUser : IdentityUser<Guid>
     public virtual ICollection<Order> Orders { get; set; } = new List<Order>();
     public virtual Cart? Cart { get; set; }
     public virtual ICollection<WishlistItem> WishlistItems { get; set; } = new List<WishlistItem>();
+    public virtual ICollection<UserCoupon> UserCoupons { get; set; } = new List<UserCoupon>();
 
     public string GetFullName()
     {

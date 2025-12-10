@@ -13,6 +13,7 @@ public class UnitOfWork : IUnitOfWork
     private IAttributeValueRepository? _attributeValueRepository;
     private ICartRepository? _cartRepository;
     private ISkuRepository? _skuRepository;
+    private ICouponRepository? _couponRepository;
     
     public UnitOfWork(AppDbContext context)
     {
@@ -59,6 +60,12 @@ public class UnitOfWork : IUnitOfWork
     {
         get { return _skuRepository ??= new SkuRepository(_context); }
         set => _skuRepository = value;
+    }
+
+    public ICouponRepository Coupons
+    {
+        get { return _couponRepository ??= new CouponRepository(_context); }
+        set => _couponRepository = value;
     }
 
     public void Dispose()

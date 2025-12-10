@@ -59,7 +59,7 @@ public class EmailOtpSender : IOtpSender
         }
     }
 
-    private (string Subject, string Body) GetEmailContent(string otp, int expiresInSeconds, OtpType type)
+    private static (string Subject, string Body) GetEmailContent(string otp, int expiresInSeconds, OtpType type)
     {
         var expiresInMinutes = expiresInSeconds / 60;
         var (title, description) = type switch

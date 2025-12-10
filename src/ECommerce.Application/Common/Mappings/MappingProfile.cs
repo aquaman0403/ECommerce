@@ -7,6 +7,8 @@ using ECommerce.Application.Features.Brands.Commands.CreateBrand;
 using ECommerce.Application.Features.Brands.Commands.UpdateBrand;
 using ECommerce.Application.Features.Categories.Commands.CreateCategory;
 using ECommerce.Application.Features.Categories.Commands.UpdateCategory;
+using ECommerce.Application.Features.Coupons.Commands.CreateCoupon;
+using ECommerce.Application.Features.Coupons.Commands.UpdateCoupon;
 using ECommerce.Application.Features.Products.Commands.CreateProduct;
 using ECommerce.Domain.Entities;
 
@@ -21,17 +23,13 @@ public class MappingProfile : Profile
         CreateMap<AppRole, RoleDto>();
         
         // 2. CATALOG BASICS (Brand & Category)
-        #region Brand Mappings
         CreateMap<Brand, BrandDto>();
         CreateMap<CreateBrandCommand, Brand>();
         CreateMap<UpdateBrandCommand, Brand>();
-        #endregion
-
-        #region Category Mappings
+        
         CreateMap<Category, CategoryDto>();
         CreateMap<CreateCategoryCommand, Category>();
         CreateMap<UpdateCategoryCommand, Category>();
-        #endregion
         
         // 3. ATTRIBUTES (Dynamic Properties)
         // Map Attribute và danh sách giá trị con (Values)
@@ -75,15 +73,20 @@ public class MappingProfile : Profile
         
         // 5. SHOPPING CART (Sales)
         CreateMap<CartItem, CartItemDto>()
-            .ForMember(dest => dest.ProductName, opt => opt.MapFrom(src => src.Sku.Product != null ? src.Sku.Product.Name : null))
+            .ForMember(dest => dest.ProductName, opt => opt.MapFrom(src => src.Sku.Product.Name))
             .ForMember(dest => dest.SkuCode, opt => opt.MapFrom(src => src.Sku.SkuCode))
             // Ưu tiên ảnh trong SKU, nếu không có thì lấy ảnh bìa Product
             .ForMember(dest => dest.ProductImage,
-                opt => opt.MapFrom(src => src.Sku.ImageUrl ?? (src.Sku.Product != null ? src.Sku.Product.CoverImageUrl : null)))
+                opt => opt.MapFrom(src => src.Sku.ImageUrl ?? (src.Sku.Product.CoverImageUrl)))
             .ForMember(dest => dest.Price, opt => opt.MapFrom(src => src.Sku.Price))
             .ForMember(dest => dest.SalePrice, opt => opt.MapFrom(src => src.Sku.SalePrice))
             .ForMember(dest => dest.AttributesDescription, opt => opt.MapFrom(src => src.GetAttributesDescription()));
 
         CreateMap<Cart, CartDto>();
+        
+        // 6. COUPON
+        CreateMap<Coupon, CouponDto>();
+        CreateMap<CreateCouponCommand, Coupon>();
+        CreateMap<UpdateCouponCommand, Coupon>();
     }
 }

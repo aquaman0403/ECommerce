@@ -16,4 +16,5 @@ public static class ErrorCodes
     public const string NotFound = "10007";         
     public const string ValidationError = "10008"; 
     public const string BadRequest = "10010";
+    public const string Conflict = "10011";
 }

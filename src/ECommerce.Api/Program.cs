@@ -35,7 +35,17 @@ builder.Services.AddSingleton<IAuthorizationPolicyProvider, PermissionPolicyProv
 builder.Services.AddScoped<IAuthorizationHandler, PermissionAuthorizationHandler>();
 builder.Services.AddScoped<IApplicationDbContext>(provider => provider.GetRequiredService<AppDbContext>());
 
-builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(LoginCommandHandler).Assembly));
+builder.Services.AddMediatR(cfg =>
+{
+    cfg.RegisterServicesFromAssembly(typeof(LoginCommandHandler).Assembly);
+    
+    // Đọc license key từ config (User Secrets hoặc appsettings)
+    var licenseKey = builder.Configuration["MediatR:LicenseKey"];
+    if (!string.IsNullOrEmpty(licenseKey))
+    {
+        cfg.LicenseKey = licenseKey;
+    }
+});
 
 // Mail Config (used by EmailOtpSender)
 builder.Services.Configure<MailSettings>(builder.Configuration.GetSection("MailSettings"));
@@ -62,6 +72,7 @@ builder.Services.AddScoped<IAttributeRepository, AttributeRepository>();
 builder.Services.AddScoped<IAttributeValueRepository, AttributeValueRepository>();
 builder.Services.AddScoped<ISkuRepository, SkuRepository>();
 builder.Services.AddScoped<ICartRepository, CartRepository>();
+builder.Services.AddScoped<ICouponRepository, CouponRepository>();
 
 builder.Services.AddAutoMapper(typeof(MappingProfile));
 

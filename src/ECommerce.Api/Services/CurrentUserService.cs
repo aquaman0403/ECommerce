@@ -16,8 +16,7 @@ public class CurrentUserService(IHttpContextAccessor httpContextAccessor) : ICur
                 return null;
             }
 
-            var userClaim = principal.FindFirst(JwtRegisteredClaimNames.Sub) ??
-                            principal.FindFirst(ClaimTypes.NameIdentifier);
+            var userClaim = principal.FindFirst(JwtRegisteredClaimNames.Sub) ?? principal.FindFirst(ClaimTypes.NameIdentifier);
             
             if (userClaim == null)
             {

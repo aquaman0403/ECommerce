@@ -10,14 +10,9 @@ namespace ECommerce.Infrastructure.Services.Otp;
 /// Hash OTP sử dụng HMAC-SHA256
 /// Nhanh hơn BCrypt và phù hợp cho OTP ngắn hạn
 /// </summary>
-public class HmacSha256OtpHasher : IOtpHasher
+public class HmacSha256OtpHasher(IOptions<OtpSettings> options) : IOtpHasher
 {
-    private readonly byte[] _key;
-
-    public HmacSha256OtpHasher(IOptions<OtpSettings> options)
-    {
-        _key = Encoding.UTF8.GetBytes(options.Value.HashKey);
-    }
+    private readonly byte[] _key = Encoding.UTF8.GetBytes(options.Value.HashKey);
 
     public string Hash(string otp)
     {

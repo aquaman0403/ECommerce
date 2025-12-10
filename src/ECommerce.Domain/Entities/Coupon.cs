@@ -28,4 +28,7 @@ public class Coupon : AuditableEntity<Guid>
     public int UsageLimit { get; set; } = 1;
     public int UsedCount { get; set; } = 0;
     public bool IsActive { get; set; } = false;
+    
+    public CouponType CouponType { get; set; } = CouponType.Public;
+    public virtual ICollection<UserCoupon> UserCoupons { get; set; } = new List<UserCoupon>();
 }

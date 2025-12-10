@@ -1,5 +1,4 @@
 ﻿using System.ComponentModel;
-using System.Reflection;
 
 namespace ECommerce.Domain.Common;
 
@@ -30,5 +29,14 @@ public static class Permissions
     {
         [Description("Xem tất cả Đơn hàng")] public const string ViewAll = "Permissions.Orders.ViewAll";
         [Description("Cập nhật trạng thái")] public const string EditStatus = "Permissions.Orders.EditStatus";
+    }
+    
+    [Description("Quyền hạn Mã giảm giá")]
+    public static class Coupons
+    {
+        [Description("Xem Mã giảm giá")] public const string View = "Permissions.Coupons.View";
+        [Description("Tạo Mã giảm giá")] public const string Create = "Permissions.Coupons.Create";
+        [Description("Sửa Mã giảm giá")] public const string Edit = "Permissions.Coupons.Edit";
+        [Description("Xóa Mã giảm giá")] public const string Delete = "Permissions.Coupons.Delete";
     }
 }

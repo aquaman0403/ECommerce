@@ -39,8 +39,7 @@ public class ExceptionHandlerMiddleware(ILogger<ExceptionHandlerMiddleware> logg
                 break;
 
             case ApiExceptionBase apiException:
-                logger.LogWarning("{ExceptionType}: {Message}", 
-                    apiException.GetType().Name, apiException.Message);
+                logger.LogWarning("{ExceptionType}: {Message}", apiException.GetType().Name, apiException.Message);
                 errorCode = apiException.ErrorCode;
                 message = apiException.Message;
 
