@@ -10,5 +10,6 @@ public interface IUnitOfWork : IDisposable
     ICartRepository Carts { get; set; }
     ISkuRepository Skus { get; set; }
     ICouponRepository Coupons { get; set; }
+    IAddressRepository Addresses { get; set; }
     Task<int> CompleteAsync(CancellationToken cancellationToken = default);
 }

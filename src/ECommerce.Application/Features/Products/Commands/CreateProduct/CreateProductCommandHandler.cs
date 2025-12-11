@@ -41,7 +41,11 @@ public class CreateProductCommandHandler(
                     Price = skuReq.Price,
                     SalePrice = skuReq.SalePrice,
                     Quantity = skuReq.Quantity,
-                    ImageUrl = skuReq.ImageUrl
+                    ImageUrl = skuReq.ImageUrl,
+                    Weight = skuReq.Weight,
+                    Height = skuReq.Height,
+                    Width = skuReq.Width,
+                    Length = skuReq.Length
                 };
 
                 // Tạo liên kết SkuValue từ AttributeValueIds

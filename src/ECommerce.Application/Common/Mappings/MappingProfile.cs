@@ -1,6 +1,8 @@
 ﻿using AutoMapper;
 using ECommerce.Application.Common.DTOs;
 using ECommerce.Application.Common.Extensions;
+using ECommerce.Application.Features.Addresses.Commands.CreateAddress;
+using ECommerce.Application.Features.Addresses.Commands.UpdateAddress;
 using ECommerce.Application.Features.Attributes.Commands.CreateAttribute;
 using ECommerce.Application.Features.AttributeValues.Commands.CreateAttributeValue;
 using ECommerce.Application.Features.Brands.Commands.CreateBrand;
@@ -88,5 +90,14 @@ public class MappingProfile : Profile
         CreateMap<Coupon, CouponDto>();
         CreateMap<CreateCouponCommand, Coupon>();
         CreateMap<UpdateCouponCommand, Coupon>();
+        
+        // 7. ADDRESS
+        CreateMap<Address, AddressDto>();
+        CreateMap<CreateAddressCommand, Address>()
+            .ForMember(dest => dest.Id, opt => opt.Ignore())
+            .ForMember(dest => dest.UserId, opt => opt.Ignore());
+        CreateMap<UpdateAddressCommand, Address>()
+            .ForMember(dest => dest.Id, opt => opt.Ignore())
+            .ForMember(dest => dest.UserId, opt => opt.Ignore());
     }
 }

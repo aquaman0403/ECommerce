@@ -24,11 +24,13 @@ using ECommerce.Domain.Common;
 using ECommerce.Domain.Interfaces;
 using ECommerce.Infrastructure.Persistence.Repositories;
 using ECommerce.Infrastructure.Services.Otp;
+using ECommerce.Infrastructure.Services.Shipping;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("ECommerceConnectionString")));
+    options.UseSqlServer(builder.Configuration.GetConnectionString("ECommerceConnectionString"),
+        sqlOptions => sqlOptions.UseQuerySplittingBehavior(QuerySplittingBehavior.SplitQuery)));
 
 builder.Services.AddSingleton<ExceptionHandlerMiddleware>();
 builder.Services.AddSingleton<IAuthorizationPolicyProvider, PermissionPolicyProvider>();
@@ -73,8 +75,17 @@ builder.Services.AddScoped<IAttributeValueRepository, AttributeValueRepository>(
 builder.Services.AddScoped<ISkuRepository, SkuRepository>();
 builder.Services.AddScoped<ICartRepository, CartRepository>();
 builder.Services.AddScoped<ICouponRepository, CouponRepository>();
+builder.Services.AddScoped<IAddressRepository, AddressRepository>();
 
 builder.Services.AddAutoMapper(typeof(MappingProfile));
+
+// Memory Cache for GHN location data
+builder.Services.AddMemoryCache();
+
+// GHN Location Service
+builder.Services.Configure<GhnSettings>(builder.Configuration.GetSection(GhnSettings.SectionName));
+builder.Services.AddHttpClient<IGhnLocationService, GhnLocationService>();
+builder.Services.AddHttpClient<IGhnShippingService, GhnShippingService>();
 
 // Authentication and Author
 builder.Services.Configure<JwtTokenSettings>(builder.Configuration.GetSection("JwtTokenSettings"));

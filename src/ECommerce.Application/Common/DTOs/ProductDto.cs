@@ -20,6 +20,12 @@ public class SkuDto
     public int Quantity { get; set; }
     public string? ImageUrl { get; set; }
     
+    // Shipping info
+    public int Weight { get; set; }      // gram
+    public int? Length { get; set; }     // cm
+    public int? Width { get; set; }      // cm
+    public int? Height { get; set; }     // cm
+    
     public List<SkuAttributeDto> Attributes { get; set; } = [];
 }
 
