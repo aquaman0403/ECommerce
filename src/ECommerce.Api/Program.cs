@@ -87,6 +87,8 @@ builder.Services.AddMemoryCache();
 builder.Services.Configure<GhnSettings>(builder.Configuration.GetSection(GhnSettings.SectionName));
 builder.Services.AddHttpClient<IGhnLocationService, GhnLocationService>();
 builder.Services.AddHttpClient<IGhnShippingService, GhnShippingService>();
+builder.Services.AddScoped<ICouponService, CouponService>();
+builder.Services.AddScoped<IShippingCalculator, ShippingCalculator>();
 
 // Authentication and Author
 builder.Services.Configure<JwtTokenSettings>(builder.Configuration.GetSection("JwtTokenSettings"));

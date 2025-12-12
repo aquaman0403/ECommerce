@@ -54,21 +54,6 @@ public class OrderController : ApiControllerBase
         var order = await Mediator.Send(new CancelOrderCommand { OrderId = id, Reason = request?.Reason });
         return Ok(ApiResponse<OrderDto>.Success(order, "Đã hủy đơn."));
     }
-
-    [HttpPut("{id:guid}/status")]
-    [Authorize(Policy = Permissions.Orders.EditStatus)]
-    public async Task<IActionResult> UpdateStatus(Guid id, [FromBody] UpdateStatusRequest request)
-    {
-        var order = await Mediator.Send(new UpdateOrderStatusCommand
-        {
-            OrderId = id,
-            NewStatus = request.Status,
-            TrackingNumber = request.TrackingNumber
-        });
-        return Ok(ApiResponse<OrderDto>.Success(order, "Đã cập nhật."));
-    }
 }
 
 public record CancelRequest(string? Reason);
-
-public record UpdateStatusRequest(OrderStatus Status, string? TrackingNumber);

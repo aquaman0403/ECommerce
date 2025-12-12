@@ -17,4 +17,14 @@ public class SkuRepository(AppDbContext context) : GenericRepository<Sku>(contex
             .Include(s => s.Product)
             .FirstOrDefaultAsync(s => s.Id == skuId && !s.IsDeleted);
     }
+
+    public async Task<IReadOnlyList<Sku>> GetSkusWithProductByIdsAsync(IEnumerable<Guid> skuIds)
+    {
+        var idList = skuIds.ToList();
+        return await _dbSet
+            .Include(s => s.Product)
+            .Where(s => idList.Contains(s.Id) && !s.IsDeleted)
+            .ToListAsync();
+    }
 }
+

@@ -2,42 +2,37 @@
 using ECommerce.Application.Common.DTOs;
 using ECommerce.Application.Common.Exceptions;
 using ECommerce.Application.Common.Interfaces;
-using ECommerce.Application.Common.Settings;
 using ECommerce.Domain.Entities;
 using ECommerce.Domain.Interfaces;
 using MediatR;
-using Microsoft.Extensions.Options;
 
 namespace ECommerce.Application.Features.Orders.Commands.CreateOrder;
 
 public class CreateOrderCommandHandler(
-    IUnitOfWork unitOfWork, 
-    IMapper mapper, 
+    IUnitOfWork unitOfWork,
+    IMapper mapper,
     ICurrentUserService currentUserService,
-    IGhnShippingService shippingService,
-    IOptions<GhnSettings> ghnSettings)
+    IShippingCalculator shippingCalculator,
+    ICouponService couponService)
     : IRequestHandler<CreateOrderCommand, OrderDto>
 {
-    private readonly GhnSettings _ghnSettings = ghnSettings.Value;
-    
     public async Task<OrderDto> Handle(CreateOrderCommand request, CancellationToken cancellationToken)
     {
-        var userId = currentUserService.UserId ?? throw new UnauthorizedException("Vui lòng đăng nhập để đặt hàng");
-        
+        var userId = currentUserService.UserId 
+            ?? throw new UnauthorizedException("Vui lòng đăng nhập để đặt hàng");
+
         // 1. Lấy cart
         var cart = await unitOfWork.Carts.GetCartByUserIdAsync(userId);
         if (cart == null || cart.Items.Count == 0)
             throw new BadRequestException("Giỏ hàng trống.");
-        
+
         // 2. Lấy địa chỉ
         var address = await unitOfWork.Addresses.GetByIntIdAsync(request.AddressId)
             ?? throw new NotFoundException(nameof(Address), request.AddressId);
+        
         if (address.UserId != userId)
             throw new UnauthorizedException("Địa chỉ không hợp lệ");
-        
-        if (address.GhnDistrictId == null || string.IsNullOrEmpty(address.GhnWardCode))
-            throw new BadRequestException("Địa chỉ chưa có thông tin vận chuyển GHN.");
-        
+
         // 3. Lọc items được chọn
         var selectedItems = cart.Items.ToList();
         if (request.SkuIds?.Count > 0)
@@ -46,8 +41,13 @@ public class CreateOrderCommandHandler(
             if (selectedItems.Count == 0)
                 throw new BadRequestException("Không tìm thấy sản phẩm đã chọn");
         }
-        
-        // 4. Tính toán và validate stock
+
+        // 4. Batch load tất cả SKUs (1 query thay vì N queries)
+        var skuIds = selectedItems.Select(i => i.SkuId).ToList();
+        var skus = await unitOfWork.Skus.GetSkusWithProductByIdsAsync(skuIds);
+        var skuDict = skus.ToDictionary(s => s.Id);
+
+        // 5. Tính toán và validate stock
         decimal subtotal = 0;
         int totalWeight = 0;
         var orderItems = new List<OrderItem>();
@@ -55,16 +55,16 @@ public class CreateOrderCommandHandler(
 
         foreach (var cartItem in selectedItems)
         {
-            var sku = await unitOfWork.Skus.GetSkuWithProductAsync(cartItem.SkuId)
-                ?? throw new NotFoundException(nameof(Sku), cartItem.SkuId);
+            if (!skuDict.TryGetValue(cartItem.SkuId, out var sku))
+                throw new NotFoundException(nameof(Sku), cartItem.SkuId);
 
             if (sku.Quantity < cartItem.Quantity)
                 throw new BadRequestException($"{sku.SkuCode} không đủ số lượng.");
-            
+
             var price = sku.SalePrice ?? sku.Price;
             subtotal += price * cartItem.Quantity;
             totalWeight += sku.Weight * cartItem.Quantity;
-            
+
             orderItems.Add(new OrderItem
             {
                 SkuId = sku.Id,
@@ -74,24 +74,41 @@ public class CreateOrderCommandHandler(
                 Price = price,
                 Quantity = cartItem.Quantity
             });
-            
+
             sku.Quantity -= cartItem.Quantity;
             unitOfWork.Skus.Update(sku);
             purchasedSkuIds.Add(sku.Id);
         }
-        
-        // 5. Tính phí ship từ GHN
-        var shippingFee = await CalculateShippingFeeAsync(address, totalWeight, subtotal);
-        
-        // 6. Tạo order
+
+        // 6. Tính phí ship (sử dụng shared service)
+        var shippingFee = await shippingCalculator.CalculateAsync(address, totalWeight, subtotal);
+
+        // 7. Xử lý coupon
+        decimal couponDiscount = 0;
+        if (!string.IsNullOrWhiteSpace(request.CouponCode))
+        {
+            var result = await couponService.ValidateAndCalculateAsync(request.CouponCode, subtotal, userId);
+            if (!result.IsValid)
+                throw new BadRequestException(result.ErrorMessage ?? "Mã giảm giá không hợp lệ.");
+
+            couponDiscount = result.DiscountAmount;
+            if (result.Coupon != null)
+            {
+                result.Coupon.UsedCount++;
+                unitOfWork.Coupons.Update(result.Coupon);
+            }
+        }
+
+        // 8. Tạo order
         var order = new Order
         {
             UserId = userId,
             OrderNumber = await unitOfWork.Orders.GenerateOrderNumberAsync(),
             Subtotal = subtotal,
             ShippingFee = shippingFee,
-            CouponCode = request.CouponCode,
-            TotalAmount = subtotal + shippingFee,
+            CouponCode = request.CouponCode?.ToUpper(),
+            CouponDiscountAmount = couponDiscount,
+            TotalAmount = subtotal + shippingFee - couponDiscount,
             Notes = request.Notes,
             ShippingRecipientName = address.RecipientName,
             ShippingPhoneNumber = address.PhoneNumber,
@@ -101,32 +118,11 @@ public class CreateOrderCommandHandler(
             ShippingAddressLine = address.AddressLine,
             OrderItems = orderItems
         };
-        
+
         await unitOfWork.Orders.AddAsync(order);
         await unitOfWork.Carts.RemoveItemsBySkuIdsAsync(cart.Id, purchasedSkuIds);
         await unitOfWork.CompleteAsync(cancellationToken);
-        
-        return mapper.Map<OrderDto>(order);
-    }
-    
-    private async Task<decimal> CalculateShippingFeeAsync(Address address, int weight, decimal insuranceValue)
-    {
-        var request = new ShippingFeeRequest
-        {
-            FromDistrictId = _ghnSettings.ShopDistrictId,
-            FromWardCode = _ghnSettings.ShopWardCode,
-            ToDistrictId = address.GhnDistrictId!.Value,
-            ToWardCode = address.GhnWardCode!,
-            Weight = weight > 0 ? weight : 200,
-            InsuranceValue = (int)insuranceValue,
-            ServiceTypeId = _ghnSettings.DefaultServiceTypeId
-        };
 
-        var result = await shippingService.CalculateFeeAsync(request);
-        
-        if (!result.Success)
-            throw new BadRequestException($"Không thể tính phí ship: {result.ErrorMessage}");
-        
-        return result.TotalFee;
+        return mapper.Map<OrderDto>(order);
     }
 }

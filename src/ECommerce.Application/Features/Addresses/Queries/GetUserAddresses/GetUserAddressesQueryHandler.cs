@@ -7,10 +7,7 @@ using MediatR;
 
 namespace ECommerce.Application.Features.Addresses.Queries.GetUserAddresses;
 
-public class GetUserAddressesQueryHandler(
-    IUnitOfWork unitOfWork, 
-    IMapper mapper,
-    ICurrentUserService currentUserService)
+public class GetUserAddressesQueryHandler(IUnitOfWork unitOfWork, IMapper mapper, ICurrentUserService currentUserService)
     : IRequestHandler<GetUserAddressesQuery, List<AddressDto>>
 {
     public async Task<List<AddressDto>> Handle(GetUserAddressesQuery request, CancellationToken cancellationToken)

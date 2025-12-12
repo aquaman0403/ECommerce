@@ -7,9 +7,8 @@ public class AddressDto
     public string RecipientName { get; set; } = string.Empty;
     public string PhoneNumber { get; set; } = string.Empty;
     
-    // Địa giới hành chính mới (từ 1/7/2025)
     public string Province { get; set; } = string.Empty;
-    public string? District { get; set; }  // Optional - legacy
+    public string? District { get; set; }
     public string Ward { get; set; } = string.Empty;
     public string AddressLine { get; set; } = string.Empty;
     
