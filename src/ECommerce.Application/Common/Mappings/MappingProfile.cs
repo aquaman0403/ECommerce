@@ -99,5 +99,12 @@ public class MappingProfile : Profile
         CreateMap<UpdateAddressCommand, Address>()
             .ForMember(dest => dest.Id, opt => opt.Ignore())
             .ForMember(dest => dest.UserId, opt => opt.Ignore());
+        
+        // 8. ORDER
+        CreateMap<Order, OrderDto>()
+            .ForMember(dest => dest.Items, opt => opt.MapFrom(src => src.OrderItems))
+            .ForMember(dest => dest.ShippingFullAddress,
+                opt => opt.MapFrom(src => $"{src.ShippingAddressLine}, {src.ShippingWard}, {(string.IsNullOrEmpty(src.ShippingDistrict) ? "" : src.ShippingDistrict + ", ")}{src.ShippingProvince}"));
+        CreateMap<OrderItem, OrderItemDto>();
     }
 }

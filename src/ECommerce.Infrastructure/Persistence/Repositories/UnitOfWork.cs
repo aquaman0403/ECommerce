@@ -15,6 +15,7 @@ public class UnitOfWork : IUnitOfWork
     private ISkuRepository? _skuRepository;
     private ICouponRepository? _couponRepository;
     private IAddressRepository? _addressRepository;
+    private IOrderRepository? _orderRepository;
     
     public UnitOfWork(AppDbContext context)
     {
@@ -73,6 +74,12 @@ public class UnitOfWork : IUnitOfWork
     {
         get { return _addressRepository ??= new AddressRepository(_context); }
         set => _addressRepository = value;
+    }
+
+    public IOrderRepository Orders
+    {
+        get { return _orderRepository ??= new OrderRepository(_context); }
+        set => _orderRepository = value;
     }
 
     public void Dispose()

@@ -10,4 +10,11 @@ public class SkuRepository(AppDbContext context) : GenericRepository<Sku>(contex
     {
         return await _dbSet.AsNoTracking().FirstOrDefaultAsync(s => s.SkuCode == skuCode && !s.IsDeleted);
     }
+
+    public async Task<Sku?> GetSkuWithProductAsync(Guid skuId)
+    {
+        return await _dbSet
+            .Include(s => s.Product)
+            .FirstOrDefaultAsync(s => s.Id == skuId && !s.IsDeleted);
+    }
 }
