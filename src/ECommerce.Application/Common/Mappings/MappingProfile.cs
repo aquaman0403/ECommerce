@@ -106,5 +106,15 @@ public class MappingProfile : Profile
             .ForMember(dest => dest.ShippingFullAddress,
                 opt => opt.MapFrom(src => $"{src.ShippingAddressLine}, {src.ShippingWard}, {(string.IsNullOrEmpty(src.ShippingDistrict) ? "" : src.ShippingDistrict + ", ")}{src.ShippingProvince}"));
         CreateMap<OrderItem, OrderItemDto>();
+        
+        // 9. WISHLISTITEM
+        CreateMap<WishlistItem, WishlistItemDto>()
+            .ForMember(d => d.ProductName, opt => opt.MapFrom(s => s.Product.Name))
+            .ForMember(d => d.Slug, opt => opt.MapFrom(s => s.Product.Slug))
+            .ForMember(d => d.CoverImageUrl, opt => opt.MapFrom(s => s.Product.CoverImageUrl))
+            .ForMember(d => d.MinPrice, opt => opt.MapFrom(s => s.Product.Skus.Select(sk => sk.Price).Min()))
+            .ForMember(d => d.MinSalePrice, opt => opt.MapFrom(s => s.Product.Skus.Select(sk => sk.SalePrice).Min()))
+            .ForMember(d => d.InStock, opt => opt.MapFrom(s => s.Product.Skus.Any(sk => sk.Quantity > 0)))
+            .ForMember(d => d.AddedAt, opt => opt.MapFrom(s => s.CreatedAt));
     }
 }

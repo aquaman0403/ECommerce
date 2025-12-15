@@ -16,6 +16,7 @@ public class UnitOfWork : IUnitOfWork
     private ICouponRepository? _couponRepository;
     private IAddressRepository? _addressRepository;
     private IOrderRepository? _orderRepository;
+    private IWishlistRepository? _wishlistRepository;
     
     public UnitOfWork(AppDbContext context)
     {
@@ -80,6 +81,12 @@ public class UnitOfWork : IUnitOfWork
     {
         get { return _orderRepository ??= new OrderRepository(_context); }
         set => _orderRepository = value;
+    }
+
+    public IWishlistRepository Wishlist
+    {
+        get { return _wishlistRepository ??= new WishlistRepository(_context); }
+        set => _wishlistRepository = value;
     }
 
     public void Dispose()
