@@ -1,7 +1,9 @@
 ﻿using ECommerce.Application.Common.DTOs;
 using ECommerce.Application.Common.Models;
 using ECommerce.Application.Features.Cart.Commands.AddItemToCart;
+using ECommerce.Application.Features.Cart.Commands.ClearCart;
 using ECommerce.Application.Features.Cart.Commands.RemoveItemFromCart;
+using ECommerce.Application.Features.Cart.Commands.RemoveMultipleItems;
 using ECommerce.Application.Features.Cart.Commands.UpdateCartItem;
 using ECommerce.Application.Features.Cart.Queries.GetCart;
 using Microsoft.AspNetCore.Authorization;
@@ -45,4 +47,21 @@ public class CartController : ApiControllerBase
         var cart = await Mediator.Send(new RemoveItemFromCartCommand { SkuId = skuId });
         return Ok(ApiResponse<CartDto>.Success(cart, "Đã xoá sản phẩm ra khỏi rỏ hàng."));
     }
+    
+    // Xoá toàn bộ sản phẩm ra khỏi rỏ hàng
+    [HttpDelete()]
+    public async Task<IActionResult> ClearCart()
+    {
+        var cart = await Mediator.Send(new ClearCartCommand());
+        return Ok(ApiResponse<CartDto>.Success(cart, "Đã xoá toàn bộ sản phẩm ra khỏi rỏ hàng"));
+    }
+    
+    // Xoá nhiều sản phẩm ra khỏi rỏ hàng
+    [HttpDelete("items")]
+    public async Task<IActionResult> RemoveMultipleItems([FromBody] RemoveMultipleItemsCommand command)
+    {
+        var cart = await Mediator.Send(command);
+        return Ok(ApiResponse<CartDto>.Success(cart, "Đã xoá sản phẩm"));
+    }
+    
 }
