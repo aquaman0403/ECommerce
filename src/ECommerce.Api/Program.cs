@@ -24,6 +24,7 @@ using ECommerce.Domain.Common;
 using ECommerce.Domain.Interfaces;
 using ECommerce.Infrastructure.Persistence.Repositories;
 using ECommerce.Infrastructure.Services.Otp;
+using ECommerce.Infrastructure.Services.Payment;
 using ECommerce.Infrastructure.Services.Shipping;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -89,6 +90,20 @@ builder.Services.AddHttpClient<IGhnLocationService, GhnLocationService>();
 builder.Services.AddHttpClient<IGhnShippingService, GhnShippingService>();
 builder.Services.AddScoped<ICouponService, CouponService>();
 builder.Services.AddScoped<IShippingCalculator, ShippingCalculator>();
+
+// Payment Services
+builder.Services.Configure<VnPaySettings>(builder.Configuration.GetSection(VnPaySettings.SectionName));
+builder.Services.Configure<MomoSettings>(builder.Configuration.GetSection(MomoSettings.SectionName));
+
+// Register VnPay service
+builder.Services.AddKeyedScoped<IPaymentService, VnPayService>("vnpay");
+
+// Register MoMo service with HttpClient
+builder.Services.AddHttpClient<MomoService>();
+builder.Services.AddKeyedScoped<IPaymentService, MomoService>("momo");
+
+// Register Payment Service Factory
+builder.Services.AddScoped<IPaymentServiceFactory, PaymentServiceFactory>();
 
 // Authentication and Author
 builder.Services.Configure<JwtTokenSettings>(builder.Configuration.GetSection("JwtTokenSettings"));
