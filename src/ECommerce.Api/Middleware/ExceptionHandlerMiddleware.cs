@@ -53,6 +53,10 @@ public class ExceptionHandlerMiddleware(ILogger<ExceptionHandlerMiddleware> logg
                         statusCode = HttpStatusCode.Unauthorized;
                         errors = new Dictionary<string, string[]> { { "Error", [apiException.Message] } };
                         break;
+                    case ForbiddenException _:
+                        statusCode = HttpStatusCode.Forbidden;
+                        errors = new Dictionary<string, string[]> { { "Error", [apiException.Message] } };
+                        break;
                     case NotFoundException _:
                         statusCode = HttpStatusCode.NotFound;
                         errors = new Dictionary<string, string[]> { { "Error", [apiException.Message] } };

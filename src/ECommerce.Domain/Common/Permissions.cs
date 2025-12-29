@@ -39,4 +39,12 @@ public static class Permissions
         [Description("Sửa Mã giảm giá")] public const string Edit = "Permissions.Coupons.Edit";
         [Description("Xóa Mã giảm giá")] public const string Delete = "Permissions.Coupons.Delete";
     }
+    
+    public static class Reviews
+    {
+        public const string View = "Permissions.Reviews.View";
+        public const string Approve = "Permissions.Reviews.Approve";
+        public const string Reply = "Permissions.Reviews.Reply";
+        public const string Delete = "Permissions.Reviews.Delete";
+    }
 }

@@ -13,5 +13,6 @@ public interface IUnitOfWork : IDisposable
     IAddressRepository Addresses { get; set; }
     IOrderRepository Orders { get; set; }
     IWishlistRepository Wishlist { get; set; }
+    IReviewRepository Reviews { get; set; }
     Task<int> CompleteAsync(CancellationToken cancellationToken = default);
 }

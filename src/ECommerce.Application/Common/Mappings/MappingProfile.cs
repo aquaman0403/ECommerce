@@ -116,5 +116,16 @@ public class MappingProfile : Profile
             .ForMember(d => d.MinSalePrice, opt => opt.MapFrom(s => s.Product.Skus.Select(sk => sk.SalePrice).Min()))
             .ForMember(d => d.InStock, opt => opt.MapFrom(s => s.Product.Skus.Any(sk => sk.Quantity > 0)))
             .ForMember(d => d.AddedAt, opt => opt.MapFrom(s => s.CreatedAt));
+
+        // 10. REVIEW
+        CreateMap<Review, ReviewDto>()
+            .ForMember(d => d.ProductName, opt => opt.MapFrom(s => s.Product.Name))
+            .ForMember(d => d.ProductSlug, opt => opt.MapFrom(s => s.Product.Slug))
+            .ForMember(d => d.UserName, opt => opt.MapFrom(s => s.User.FirstName + " " + s.User.LastName))
+            .ForMember(d => d.UserAvatar, opt => opt.MapFrom(s => s.User.Avatar))
+            .ForMember(d => d.ImageUrls, opt => opt.MapFrom(s =>
+                string.IsNullOrEmpty(s.ImageUrls)
+                    ? new List<string>()
+                    : s.ImageUrls.Split('|', StringSplitOptions.RemoveEmptyEntries).ToList()));
     }
 }

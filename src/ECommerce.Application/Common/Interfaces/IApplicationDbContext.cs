@@ -21,6 +21,7 @@ public interface IApplicationDbContext
     DbSet<PaymentDetails> PaymentDetails { get; }
     DbSet<Brand> Brands { get; }
     DbSet<Coupon> Coupons { get; }
+    DbSet<Review> Reviews { get; }
 
     // --- DbSet từ IdentityDbContext (cần cho Login/Register) ---
     // AppDbContext kế thừa IdentityDbContext, 

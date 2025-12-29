@@ -24,6 +24,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
     public DbSet<PaymentDetails> PaymentDetails { get; set; }
     public DbSet<Brand> Brands { get; set; }
     public DbSet<Coupon> Coupons { get; set; }
+    public DbSet<Review> Reviews { get; set; }
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -52,6 +53,25 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
         builder.Entity<CartItem>().HasQueryFilter(ci => !ci.Sku.Product.IsDeleted);
         builder.Entity<OrderItem>().HasQueryFilter(oi => !oi.Sku.Product.IsDeleted);
         builder.Entity<SkuValue>().HasQueryFilter(sv => !sv.Sku.Product.IsDeleted);
+        
+        // Review FK configuration - avoid multiple cascade paths
+        builder.Entity<Review>(entity =>
+        {
+            entity.HasOne(r => r.User)
+                .WithMany(u => u.Reviews)
+                .HasForeignKey(r => r.UserId)
+                .OnDelete(DeleteBehavior.Restrict);
+                
+            entity.HasOne(r => r.Order)
+                .WithMany()
+                .HasForeignKey(r => r.OrderId)
+                .OnDelete(DeleteBehavior.Restrict);
+                
+            entity.HasOne(r => r.Product)
+                .WithMany(p => p.Reviews)
+                .HasForeignKey(r => r.ProductId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
     }
 
     public override Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)

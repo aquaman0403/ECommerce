@@ -34,4 +34,5 @@ public class Product : AuditableEntity<Guid>
     public virtual Brand? Brand { get; set; }
     public virtual ICollection<Sku> Skus { get; set; } = new List<Sku>();
     public virtual ICollection<WishlistItem> WishlistItems { get; set; } = new List<WishlistItem>();
+    public virtual ICollection<Review> Reviews { get; set; } = new List<Review>();
 }
