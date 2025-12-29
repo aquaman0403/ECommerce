@@ -7,7 +7,7 @@
 .idea/
 .vscode/
 
-## Các file user-specific (chứa cài đặt của riêng bạn)
+## Các file user-specific
 *.suo
 *.user
 *.userosscache
@@ -27,6 +27,8 @@ obj/
 
 ## File chứa các cài đặt chỉ dành cho môi trường development
 appsettings.Development.json
+appsettings.Production.json
+appsettings.json
 
 ## User Secrets (cách an toàn để lưu trữ thông tin nhạy cảm)
 secrets.json

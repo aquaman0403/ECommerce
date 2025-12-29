@@ -35,13 +35,8 @@ public class CreateReviewCommandHandler(
         var orders = await unitOfWork.Orders.GetOrdersByUserIdAsync(userId);
         var purchasedOrder = orders.FirstOrDefault(o =>
             o.Status == OrderStatus.Delivered &&
-            o.OrderItems.Any(oi => oi.Sku.ProductId == request.ProductId));
-
-        if (purchasedOrder == null)
-        {
-            throw new ValidationException(new[] { "Bạn cần mua và nhận sản phẩm này trước khi đánh giá." });
-        }
-
+            o.OrderItems.Any(oi => oi.Sku.ProductId == request.ProductId)) ?? throw new ValidationException(["Bạn cần mua và nhận sản phẩm này trước khi đánh giá."]);
+        
         var review = new Review
         {
             UserId = userId,
