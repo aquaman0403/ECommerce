@@ -11,7 +11,7 @@ public class Product : AuditableEntity<Guid>
 
     [Required]
     [MaxLength(256)]
-    public string Name { get; set; }
+    public string Name { get; set; } = string.Empty;
     public string? ShortDescription { get; set; }
     public string? LongDescription { get; set; }
 
@@ -21,7 +21,7 @@ public class Product : AuditableEntity<Guid>
     public string Slug { get; set; } = string.Empty;
 
     [MaxLength(512)]
-    public string Summary { get; set; }
+    public string Summary { get; set; } = string.Empty;
 
     [MaxLength(512)]
     public string? CoverImageUrl { get; set; }

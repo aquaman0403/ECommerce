@@ -1,6 +1,6 @@
 ﻿namespace ECommerce.Domain.Common;
 
-public abstract class AuditableEntity<TId> : BaseEntity<TId>
+public abstract class AuditableEntity<TId> : BaseEntity<TId>, IAuditableEntity
 {
     public DateTime CreatedAt { get; set; }
     public DateTime? UpdatedAt { get; set; }

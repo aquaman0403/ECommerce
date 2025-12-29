@@ -13,6 +13,7 @@ public class OrderRepository(AppDbContext context) : GenericRepository<Order>(co
             .Include(o => o.OrderItems)
             .Where(o => o.UserId == userId)
             .OrderByDescending(o => o.CreatedAt)
+            .AsNoTracking()
             .ToListAsync();
     }
 
@@ -31,6 +32,7 @@ public class OrderRepository(AppDbContext context) : GenericRepository<Order>(co
             .Include(o => o.OrderItems)
             .Where(o => o.Status == orderStatus)
             .OrderByDescending(o => o.CreatedAt)
+            .AsNoTracking()
             .ToListAsync();
     }
 
@@ -40,9 +42,10 @@ public class OrderRepository(AppDbContext context) : GenericRepository<Order>(co
         var prefix = $"ORD-{today:yyyyMMdd}-";
 
         var lastOrder = await _context.Orders
-            .Where(o => o.OrderNumber.StartsWith(prefix))
+            .Where(o => o.OrderNumber != null && o.OrderNumber.StartsWith(prefix))
             .OrderByDescending(o => o.OrderNumber)
             .FirstOrDefaultAsync();
+
 
         var nextNumber = 1;
         if (lastOrder != null)

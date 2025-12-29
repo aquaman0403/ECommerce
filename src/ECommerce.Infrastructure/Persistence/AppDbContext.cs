@@ -1,8 +1,10 @@
 using ECommerce.Application.Common.Interfaces;
+using ECommerce.Domain.Common;
 using ECommerce.Domain.Entities;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+
 
 namespace ECommerce.Infrastructure.Persistence;
 
@@ -72,27 +74,37 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
                 .HasForeignKey(r => r.ProductId)
                 .OnDelete(DeleteBehavior.Cascade);
         });
+        
+        // Performance indexes for frequently queried columns
+        builder.Entity<Order>().HasIndex(o => o.UserId);
+        builder.Entity<Order>().HasIndex(o => o.Status);
+        builder.Entity<Order>().HasIndex(o => o.CreatedAt);
+        builder.Entity<Order>().HasIndex(o => o.OrderNumber);
+        
+        builder.Entity<Review>().HasIndex(r => r.ProductId);
+        builder.Entity<Review>().HasIndex(r => r.UserId);
+        
+        builder.Entity<CartItem>().HasIndex(ci => ci.CartId);
+
     }
 
     public override Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
     {
-        var entries = ChangeTracker.Entries().ToList();
-        foreach (var entityEntry in entries)
+        foreach (var entityEntry in ChangeTracker.Entries<IAuditableEntity>())
         {
-            var dateCreatedProp = entityEntry.Entity.GetType().GetProperty("CreatedAt");
-            if (entityEntry.State == EntityState.Added && dateCreatedProp != null)
+            switch (entityEntry.State)
             {
-                dateCreatedProp.SetValue(entityEntry.Entity, DateTime.UtcNow);
-            }
-            
-            var dateUpdatedProp = entityEntry.Entity.GetType().GetProperty("UpdatedAt");
-            if (entityEntry.State == EntityState.Modified && dateUpdatedProp != null)
-            {
-                dateUpdatedProp.SetValue(entityEntry.Entity, DateTime.UtcNow);
+                case EntityState.Added:
+                    entityEntry.Entity.CreatedAt = DateTime.UtcNow;
+                    break;
+                case EntityState.Modified:
+                    entityEntry.Entity.UpdatedAt = DateTime.UtcNow;
+                    break;
             }
         }
         
         return base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
     }
+
 }
 

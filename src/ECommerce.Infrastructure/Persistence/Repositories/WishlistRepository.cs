@@ -13,8 +13,10 @@ public class WishlistRepository(AppDbContext context) : GenericRepository<Wishli
                 .ThenInclude(p => p.Skus)
             .Where(w => w.UserId == userId)
             .OrderByDescending(w => w.CreatedAt)
+            .AsNoTracking()
             .ToListAsync();
     }
+
 
     public async Task<WishlistItem?> GetByUserAndProductAsync(Guid userId, Guid productId)
     {

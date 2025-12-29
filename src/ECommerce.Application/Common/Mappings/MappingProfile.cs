@@ -109,20 +109,20 @@ public class MappingProfile : Profile
         
         // 9. WISHLISTITEM
         CreateMap<WishlistItem, WishlistItemDto>()
-            .ForMember(d => d.ProductName, opt => opt.MapFrom(s => s.Product.Name))
-            .ForMember(d => d.Slug, opt => opt.MapFrom(s => s.Product.Slug))
-            .ForMember(d => d.CoverImageUrl, opt => opt.MapFrom(s => s.Product.CoverImageUrl))
-            .ForMember(d => d.MinPrice, opt => opt.MapFrom(s => s.Product.Skus.Select(sk => sk.Price).Min()))
-            .ForMember(d => d.MinSalePrice, opt => opt.MapFrom(s => s.Product.Skus.Select(sk => sk.SalePrice).Min()))
-            .ForMember(d => d.InStock, opt => opt.MapFrom(s => s.Product.Skus.Any(sk => sk.Quantity > 0)))
+            .ForMember(d => d.ProductName, opt => opt.MapFrom(s => s.Product != null ? s.Product.Name : string.Empty))
+            .ForMember(d => d.Slug, opt => opt.MapFrom(s => s.Product != null ? s.Product.Slug : string.Empty))
+            .ForMember(d => d.CoverImageUrl, opt => opt.MapFrom(s => s.Product != null ? s.Product.CoverImageUrl : null))
+            .ForMember(d => d.MinPrice, opt => opt.MapFrom(s => s.Product != null && s.Product.Skus.Any() ? s.Product.Skus.Min(sk => sk.Price) : 0))
+            .ForMember(d => d.MinSalePrice, opt => opt.MapFrom(s => s.Product != null && s.Product.Skus.Any() ? s.Product.Skus.Min(sk => sk.SalePrice) : null))
+            .ForMember(d => d.InStock, opt => opt.MapFrom(s => s.Product != null && s.Product.Skus.Any(sk => sk.Quantity > 0)))
             .ForMember(d => d.AddedAt, opt => opt.MapFrom(s => s.CreatedAt));
 
         // 10. REVIEW
         CreateMap<Review, ReviewDto>()
-            .ForMember(d => d.ProductName, opt => opt.MapFrom(s => s.Product.Name))
-            .ForMember(d => d.ProductSlug, opt => opt.MapFrom(s => s.Product.Slug))
-            .ForMember(d => d.UserName, opt => opt.MapFrom(s => s.User.FirstName + " " + s.User.LastName))
-            .ForMember(d => d.UserAvatar, opt => opt.MapFrom(s => s.User.Avatar))
+            .ForMember(d => d.ProductName, opt => opt.MapFrom(s => s.Product != null ? s.Product.Name : string.Empty))
+            .ForMember(d => d.ProductSlug, opt => opt.MapFrom(s => s.Product != null ? s.Product.Slug : string.Empty))
+            .ForMember(d => d.UserName, opt => opt.MapFrom(s => s.User != null ? s.User.FirstName + " " + s.User.LastName : string.Empty))
+            .ForMember(d => d.UserAvatar, opt => opt.MapFrom(s => s.User != null ? s.User.Avatar : null))
             .ForMember(d => d.ImageUrls, opt => opt.MapFrom(s =>
                 string.IsNullOrEmpty(s.ImageUrls)
                     ? new List<string>()

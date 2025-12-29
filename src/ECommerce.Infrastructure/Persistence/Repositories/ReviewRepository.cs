@@ -12,6 +12,7 @@ public class ReviewRepository(AppDbContext context) : GenericRepository<Review>(
             .Include(r => r.User)
             .Where(r => r.ProductId == productId && !r.IsHidden)
             .OrderByDescending(r => r.CreatedAt)
+            .AsNoTracking()
             .ToListAsync();
     }
 
@@ -21,6 +22,7 @@ public class ReviewRepository(AppDbContext context) : GenericRepository<Review>(
             .Include(r => r.Product)
             .Where(r => r.UserId == userId)
             .OrderByDescending(r => r.CreatedAt)
+            .AsNoTracking()
             .ToListAsync();
     }
 
@@ -36,13 +38,11 @@ public class ReviewRepository(AppDbContext context) : GenericRepository<Review>(
 
     public async Task<double> GetAverageRatingAsync(Guid productId)
     {
-        var ratings = await _dbSet
+        return await _dbSet
             .Where(r => r.ProductId == productId && !r.IsHidden)
-            .Select(r => r.Rating)
-            .ToListAsync();
-
-        return ratings.Count > 0 ? ratings.Average() : 0;
+            .AverageAsync(r => (double?)r.Rating) ?? 0;
     }
+
 
     public async Task<int> GetReviewCountAsync(Guid productId)
     {
