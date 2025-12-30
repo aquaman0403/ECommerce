@@ -2,7 +2,6 @@ using AutoMapper;
 using ECommerce.Application.Common.DTOs;
 using ECommerce.Application.Common.Interfaces;
 using ECommerce.Application.Common.Models;
-using ECommerce.Domain.Entities;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 

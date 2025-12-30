@@ -5,7 +5,6 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
-
 namespace ECommerce.Infrastructure.Persistence;
 
 public class AppDbContext(DbContextOptions<AppDbContext> options)
@@ -73,6 +72,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
                 .WithMany(p => p.Reviews)
                 .HasForeignKey(r => r.ProductId)
                 .OnDelete(DeleteBehavior.Cascade);
+            
+            entity.HasQueryFilter(r => !r.Product.IsDeleted);
         });
         
         // Performance indexes for frequently queried columns
@@ -85,7 +86,6 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
         builder.Entity<Review>().HasIndex(r => r.UserId);
         
         builder.Entity<CartItem>().HasIndex(ci => ci.CartId);
-
     }
 
     public override Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
@@ -105,6 +105,4 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
         
         return base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
     }
-
 }
-

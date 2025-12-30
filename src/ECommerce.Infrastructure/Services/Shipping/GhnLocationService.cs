@@ -44,7 +44,7 @@ public class GhnLocationService : IGhnLocationService
             var response = await _httpClient.GetFromJsonAsync<GhnApiResponse<List<GhnProvinceResponse>>>(
                 "/shiip/public-api/master-data/province");
 
-            if (response?.Code == 200 && response.Data != null)
+            if (response is { Code: 200, Data: not null })
             {
                 var provinces = response.Data
                     .OrderBy(p => p.ProvinceName)
@@ -85,7 +85,7 @@ public class GhnLocationService : IGhnLocationService
 
             var result = await response.Content.ReadFromJsonAsync<GhnApiResponse<List<GhnDistrictResponse>>>();
 
-            if (result?.Code == 200 && result.Data != null)
+            if (result is { Code: 200, Data: not null })
             {
                 var districts = result.Data
                     .OrderBy(d => d.DistrictName)
@@ -127,7 +127,7 @@ public class GhnLocationService : IGhnLocationService
 
             var result = await response.Content.ReadFromJsonAsync<GhnApiResponse<List<GhnWardResponse>>>();
 
-            if (result?.Code == 200 && result.Data != null)
+            if (result is { Code: 200, Data: not null })
             {
                 var wards = result.Data
                     .OrderBy(w => w.WardName)

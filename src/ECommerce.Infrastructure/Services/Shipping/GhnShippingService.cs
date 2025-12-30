@@ -45,12 +45,11 @@ public class GhnShippingService : IGhnShippingService
                 insurance_value = request.InsuranceValue
             };
 
-            var response = await _httpClient.PostAsJsonAsync(
-                "/shiip/public-api/v2/shipping-order/fee", ghnRequest);
+            var response = await _httpClient.PostAsJsonAsync("/shiip/public-api/v2/shipping-order/fee", ghnRequest);
 
             var result = await response.Content.ReadFromJsonAsync<GhnFeeResponse>();
 
-            if (result?.Code == 200 && result.Data != null)
+            if (result is { Code: 200, Data: not null })
             {
                 return new ShippingFeeResult
                 {
@@ -98,7 +97,7 @@ public class GhnShippingService : IGhnShippingService
 
             var result = await response.Content.ReadFromJsonAsync<GhnServicesResponse>();
 
-            if (result?.Code == 200 && result.Data != null)
+            if (result is { Code: 200, Data: not null })
             {
                 return result.Data.Select(s => new ShippingServiceOption
                 {
