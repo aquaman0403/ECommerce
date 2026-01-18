@@ -1,0 +1,62 @@
+﻿{
+    "AllowedHosts": "*",
+    "ConnectionStrings": {
+        "ECommerceConnectionString": ""
+    },
+    "Logging": {
+        "LogLevel": {
+            "Default": "Information",
+            "Microsoft.AspNetCore": "Warning",
+            "Microsoft.EntityFrameworkCore": "Warning"
+        }
+    },
+    "JwtTokenSettings": {
+        "Key": "",
+        "Issuer": "",
+        "Audience": "",
+        "ExpireMinutes": 1440,
+        "RefreshTokenExpiryDays": 7
+    },
+    "MailSettings": {
+        "Mail": "",
+        "DisplayName": "",
+        "Password": "",
+        "Host": "",
+        "Port": 587
+    },
+    "OtpSettings": {
+        "OtpLength": 6,
+        "ExpiresInSeconds": 300,
+        "ResendCooldownSeconds": 60,
+        "HashKey": ""
+    },
+    "RedisSettings": {
+        "ConnectionString": "",
+        "OtpKeyPrefix": "",
+        "InstanceName": ""
+    },
+    "GhnSettings": {
+        "BaseUrl": "",
+        "Token": "",
+        "ShopId": "",
+        "DefaultServiceTypeId": 2,
+        "ShopDistrictId": 1542,
+        "ShopWardCode": ""
+    },
+    "VnPaySettings": {
+        "TmnCode": "",
+        "HashSecret": "",
+        "BaseUrl": "",
+        "Version": "",
+        "ReturnUrl": ""
+    },
+    "MomoSettings": {
+        "PartnerCode": "MOMO",
+        "AccessKey": "",
+        "SecretKey": "",
+        "BaseUrl": "",
+        "ReturnUrl": "",
+        "IpnUrl": ""
+    },
+    "FrontendUrl": ""
+}
